@@ -143,6 +143,9 @@ MARKUP_BY_MODEL: dict[str, str] = {
     "veo3.1": "1.15",
     "veo3.1-fast": "1.5",
     "wan3": "1.5",
+    # Happy Wan (2026-12-08): Wan 3.0's family, Wan 3.0's markup
+    "happy-wan": "1.5",
+    "happy-wan-prime": "1.5",
     "grok1.5": "1.64",
     "grok1.5-lite": "1.73",
     "ltx2.3": "2.0",
@@ -1293,6 +1296,8 @@ CATALOG_MODELS: tuple[tuple[str, str, str, str], ...] = (
     ("fal", "ltx2.5-fast", "LTX 2.5 Fast", "LTX's newest, with sound, up to 20 seconds, 720p to 4K."),
     ("fal", "ltx2.5", "LTX 2.5 Pro", "LTX 2.5 at full quality, with sound, 720p or 1080p."),
     ("fal", "wan3", "Wan 3.0", "Open-weight realism up to 1080p."),
+    ("fal", "happy-wan", "Happy Wan", "Alibaba's newest Wan, with sound, up to 30 seconds and 1080p."),
+    ("fal", "happy-wan-prime", "HappyWan Prime", "Happy Wan's top tier, with sound, up to 30 seconds and 1080p."),
     ("fal", "kling3-turbo-pro", "Kling 3 Turbo Pro", "Cinematic motion, strong on people."),
     ("fal", "seedance2-fast", "Seedance 2.0 Fast", "ByteDance's quick tier, up to 720p."),
     ("fal", "seedance2", "Seedance 2.0", "Seedance at full quality, up to 1080p."),

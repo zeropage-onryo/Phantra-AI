@@ -283,6 +283,51 @@ VIDEO_MODELS: dict[str, dict] = {
         "checked": "2026-09-26",
         "source": "https://fal.ai/models/alibaba/wan-3.0/image-to-video/api",
     },
+    # Happy Wan and HappyWan Prime (added 2026-12-08, the model watch's
+    # 2026-12-07 digest; Mike's go-ahead). Alibaba's namespace again, the
+    # tier a path segment (`alibaba/happy-wan/prime/...`). Read that day
+    # off both tiers' queue OpenAPI schemas and model-page rate cards (fal's
+    # pricing API answers a placeholder $0.025/s for every row): duration an
+    # INTEGER 2-45 (capped at 30 here, the longest clip any studio model
+    # renders, until a long Happy Wan render has been checked), resolution
+    # 480p / 720p / 1080p (fal's default 1080p, ours 720p by the house
+    # rule), aspect_ratio 21:9 16:9 4:3 1:1 3:4 9:16 or "adaptive" on both
+    # doors, the start frame `start_image_url` (Wan 3.0's name), sound on
+    # by default (`audio: true`) and in the rate. Standard bills $0.05 /
+    # $0.10 / $0.20 a second -- Wan 3.0's card -- and Prime $0.068 / $0.14 /
+    # $0.28. fal's pages carry a 50%-off offer until 2026-12-14 00:00 UTC;
+    # the FULL rate is the one priced, so a quote is never under the
+    # invoice. fal's descriptions do not say how Prime differs. Not wired:
+    # `end_image_url`, and the reference-to-video, edit-video and
+    # extend-video endpoints both tiers have.
+    "happy-wan": {
+        "t2v": "alibaba/happy-wan/text-to-video",
+        "i2v": "alibaba/happy-wan/image-to-video",
+        "params": ("duration", "resolution", "aspect_ratio"),
+        "durations": (2, 30),
+        "duration_wire": "int",
+        "image_field": "start_image_url",
+        "resolutions": ("480p", "720p", "1080p"),
+        "default_resolution": "720p",
+        "prices": {"480p": 0.05, "720p": 0.10, "1080p": 0.20},
+        "platform": "wan",
+        "checked": "2026-12-08",
+        "source": "https://fal.ai/models/alibaba/happy-wan/image-to-video",
+    },
+    "happy-wan-prime": {
+        "t2v": "alibaba/happy-wan/prime/text-to-video",
+        "i2v": "alibaba/happy-wan/prime/image-to-video",
+        "params": ("duration", "resolution", "aspect_ratio"),
+        "durations": (2, 30),
+        "duration_wire": "int",
+        "image_field": "start_image_url",
+        "resolutions": ("480p", "720p", "1080p"),
+        "default_resolution": "720p",
+        "prices": {"480p": 0.068, "720p": 0.14, "1080p": 0.28},
+        "platform": "wan",
+        "checked": "2026-12-08",
+        "source": "https://fal.ai/models/alibaba/happy-wan/prime/image-to-video",
+    },
     # Kling's current turbo pro. $0.14/s flat -- fal lists no per-
     # resolution rate card and the endpoint takes no resolution field, so
     # the single key is honest rather than three copies of one number.
@@ -597,6 +642,8 @@ T2V_ASPECTS: dict[str, tuple[str, ...]] = {
     "ltx2.5-fast": ("16:9", "9:16"),
     "ltx2.5": ("16:9", "9:16"),
     "wan3": ("16:9", "9:16", "1:1", "4:3", "3:4"),
+    "happy-wan": ("16:9", "9:16", "1:1", "4:3", "3:4", "21:9"),
+    "happy-wan-prime": ("16:9", "9:16", "1:1", "4:3", "3:4", "21:9"),
     "kling3-turbo-pro": ("16:9", "9:16", "1:1"),
     "seedance2-fast": ("16:9", "9:16", "1:1", "4:3", "3:4", "21:9"),
     "seedance2": ("16:9", "9:16", "1:1", "4:3", "3:4", "21:9"),
@@ -618,6 +665,7 @@ PROMPT_MAX: dict[str, int] = {
     "ltx2.3": 5000, "ltx2.5-fast": 5000, "ltx2.5": 5000,
     "wan3": 20000, "kling3-turbo-pro": 3072, "veo3.1": 20000, "veo3.1-fast": 20000,
     "grok1.5": 4096, "grok1.5-lite": 4096, "kling4": 26000,
+    "happy-wan": 25000, "happy-wan-prime": 25000,
 }
 PROMPT_MAX_UNSET = 10000
 
@@ -784,6 +832,41 @@ IMAGE_MODELS: dict[str, dict] = {
         "checked": "2026-10-04 (fal model page via search)",
         "source": "https://fal.ai/models/fal-ai/flux-2-pro",
     },
+    # FLUX 3.1 Image and its Fast tier (added 2026-12-08, the model watch's
+    # 2026-12-04 digest; Mike's go-ahead). Black Forest Labs' OWN namespace
+    # on fal (`blackforestlabs/`, not fal-ai/), read that day off the four
+    # queue OpenAPI schemas and model-page rate cards: `aspect_ratio` as a
+    # string (every composer frame is on its list, plus 2:1 7:5 5:7 1:2),
+    # `resolution` 1k / 2k / 4k left at fal's default 1k, output already
+    # jpeg. Billed per image by resolution only -- 1K $0.03 (Fast $0.015),
+    # 2K $0.06 ($0.04), 4K $0.28 ($0.11) -- and references to `/edit-image`
+    # (`image_urls`, up to 10) do not change it. `bounding_boxes` (layout
+    # control), prompt expansion (off by default) and safety_tolerance are
+    # not sent.
+    "flux3.1": {
+        "label": "FLUX 3.1",
+        "note": "Black Forest Labs' newest; detailed, lifelike textures, takes up to 10 references.",
+        "endpoint": "blackforestlabs/flux-3.1/text-to-image",
+        "edit": "blackforestlabs/flux-3.1/edit-image",
+        "size": "aspect",
+        "max_references": 10,
+        "params": ("aspect_ratio",),
+        "usd_per_image": 0.03,
+        "checked": "2026-12-08 (fal page + queue OpenAPI: 1K $0.03, 2K $0.06, 4K $0.28; refs free)",
+        "source": "https://fal.ai/models/blackforestlabs/flux-3.1/text-to-image",
+    },
+    "flux3.1-fast": {
+        "label": "FLUX 3.1 Fast",
+        "note": "FLUX 3.1's quick tier at half the price; up to 10 references.",
+        "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+        "edit": "blackforestlabs/flux-3.1/fast/edit-image",
+        "size": "aspect",
+        "max_references": 10,
+        "params": ("aspect_ratio",),
+        "usd_per_image": 0.015,
+        "checked": "2026-12-08 (fal page + queue OpenAPI: 1K $0.015, 2K $0.04, 4K $0.11; refs free)",
+        "source": "https://fal.ai/models/blackforestlabs/flux-3.1/fast/text-to-image",
+    },
     "nano-banana-pro": {
         # named by the model, never the host (Mike, 2026-11-02); beside the
         # direct Gemini route the picker reads it "Nano Banana Pro · alt"
@@ -820,6 +903,33 @@ IMAGE_MODELS: dict[str, dict] = {
         "usd_per_image": 0.04,
         "checked": "2026-10-08 (fal page + queue OpenAPI: $0.04/image; image_size 2560x1440..4096x4096)",
         "source": "https://fal.ai/models/fal-ai/bytedance/seedream/v4.5/text-to-image",
+    },
+    # Seedream 5.5 (added 2026-12-08 beside 4.5, the model watch's 2026-11-12
+    # digest; Mike's go-ahead). NOTE THE NAMESPACE: `bytedance/seedream/
+    # v5.5/...`, no fal-ai/ prefix. Read that day off the queue OpenAPI
+    # schemas and model-page rate cards: `image_size` {width, height} with
+    # a total between 921,600 and 8,294,400 pixels; billed per output by
+    # pixel tier -- $0.03 to 2,601,123 px, $0.0525 to 4,624,220, $0.1185 to
+    # 8,294,400 -- and the edit adds $0.012 per input image
+    # (`usd_per_reference`). Sent doubled (`scale`, 4.5's ~4 megapixels:
+    # 2048x2048 square, 3072x1312 at 21:9, every frame inside the $0.0525
+    # tier). References to `/edit` as `image_urls`, up to 10. fal's default
+    # output is png; the studio files every still as .jpg. `background`
+    # (transparent PNG) exists and is not wired.
+    "seedream5.5": {
+        "label": "Seedream 5.5",
+        "note": "ByteDance's newest; photographic, about 4 megapixels, generates and edits with up to 10 references.",
+        "endpoint": "bytedance/seedream/v5.5/text-to-image",
+        "edit": "bytedance/seedream/v5.5/edit",
+        "size": "wh",
+        "scale": 2,
+        "output_format": "jpeg",
+        "max_references": 10,
+        "params": ("image_size",),
+        "usd_per_image": 0.0525,
+        "usd_per_reference": 0.012,
+        "checked": "2026-12-08 (fal page + queue OpenAPI: $0.0525 to 4,624,220 px; +$0.012 per input image)",
+        "source": "https://fal.ai/models/bytedance/seedream/v5.5/text-to-image",
     },
     "gpt-image-2": {
         "label": "GPT Image 2",
@@ -907,6 +1017,33 @@ IMAGE_MODELS: dict[str, dict] = {
         "checked": "2026-10-08 (fal page + queue OpenAPI: low $0.03, medium $0.06, high $0.22)",
         "source": "https://fal.ai/models/ideogram/v4.5",
     },
+    # Ideogram 4.6 (added 2026-12-08 beside 4.5, the model watch's 2026-11-22
+    # digest; Mike's go-ahead), read that day off the queue OpenAPI schema
+    # and rate card: `ideogram/v4.6`, explicit sizes at least 256 a side,
+    # MULTIPLES OF 32, at most 4096, ratio within 1:6 -- so 4.5's 9:16 row
+    # (720x1280) would be refused and is 736x1312 here, and 21:9 is offered
+    # (1568x672). `quality` very_low / low / medium / high at $0.008 / $0.03
+    # / $0.06 / $0.10 to 2K (4,194,304 px; every frame here is under it),
+    # sent at medium as on 4.5. Prompt expansion on by default and left on.
+    # Its edit endpoint is the same one-source edit as 4.5's, so the studio
+    # draws on it from text only. `background` (transparent) exists and is
+    # not wired.
+    "ideogram4.6": {
+        "label": "Ideogram 4.6",
+        "note": "Graphic, typographic, poster-like; Ideogram's newest. Text-only.",
+        "endpoint": "ideogram/v4.6",
+        "edit": None,
+        "size": "exact",
+        "exact": {"1:1": (1024, 1024), "4:5": (896, 1120), "5:4": (1120, 896),
+                  "3:4": (864, 1152), "4:3": (1152, 864), "2:3": (832, 1248),
+                  "3:2": (1248, 832), "9:16": (736, 1312), "16:9": (1312, 736),
+                  "21:9": (1568, 672)},
+        "quality": "medium",
+        "params": ("image_size", "quality"),
+        "usd_per_image": 0.06,
+        "checked": "2026-12-08 (fal page + queue OpenAPI: very_low $0.008, low $0.03, medium $0.06, high $0.10 to 2K)",
+        "source": "https://fal.ai/models/ideogram/v4.6",
+    },
 }
 IMAGE_MODEL_NAMES = tuple(IMAGE_MODELS)
 DEFAULT_IMAGE_MODEL = os.environ.get("FAL_IMAGE_MODEL", "flux-pro1.1")
@@ -983,7 +1120,11 @@ def image_usd(model: str, aspect: Optional[str] = None, references: int = 0) -> 
     if spec is None:
         raise ValueError(f"image model must be one of {IMAGE_MODEL_NAMES}, got {model!r}")
     if "usd_per_image" in spec:
-        return round(float(spec["usd_per_image"]), 4)
+        # `usd_per_reference` (Seedream 5.5's edit, 2026-12-08): an input fee
+        # per reference the model is actually handed, capped at its maximum
+        per_ref = float(spec.get("usd_per_reference") or 0)
+        refs = min(max(0, int(references or 0)), image_max_refs(model)) if per_ref else 0
+        return round(float(spec["usd_per_image"]) + per_ref * refs, 4)
     if "usd_by_size" in spec:
         return round(float(spec["usd_by_size"][named_size(spec, aspect)]), 4)
     w, h = image_dims(aspect)

@@ -943,3 +943,36 @@ def test_every_image_model_sends_an_image_size_fal_accepts():
                 v = body["image_size"]
                 assert (isinstance(v, str) and v in named) or (isinstance(v, dict) and set(v) == {"width", "height"}
                                       and all(isinstance(n, int) for n in v.values())), (model, aspect, v)
+
+
+def test_the_2026_12_08_upgrades_price_and_shape_as_their_schemas_say():
+    """Seedream 5.5, FLUX 3.1 (+ Fast), Ideogram 4.6 and Happy Wan (+ Prime),
+    each read off fal's queue OpenAPI schema and rate card on 2026-12-08."""
+    # Seedream 5.5: ~4MP doubled frames inside the $0.0525 tier and 5.5's
+    # pixel bounds, +$0.012 per reference actually handed (capped at 10)
+    assert fal.image_usd("seedream5.5", "1:1") == 0.0525
+    assert fal.image_usd("seedream5.5", "1:1", references=2) == 0.0765
+    assert fal.image_usd("seedream5.5", "1:1", references=40) == round(0.0525 + 0.012 * 10, 4)
+    for a in fal.IMAGE_SIZES:
+        w, h = fal.image_request("seedream5.5", "x", aspect=a)[1]["image_size"].values()
+        assert 921_600 <= w * h <= 4_624_220, (a, w, h)
+    endpoint, body, used = fal.image_request("seedream5.5", "x", reference_urls=["https://r2.example/a.jpg"])
+    assert endpoint == "bytedance/seedream/v5.5/edit" and used == 1 and body["output_format"] == "jpeg"
+    # FLUX 3.1: an aspect string, flat per image, references free
+    for key, usd in (("flux3.1", 0.03), ("flux3.1-fast", 0.015)):
+        assert fal.image_usd(key, "21:9", references=5) == usd
+        assert fal.image_request(key, "x", aspect="21:9")[1] == {"prompt": "x", "aspect_ratio": "21:9"}
+        assert fal.image_max_refs(key) == 10
+    # Ideogram 4.6: every explicit size a multiple of 32 (its schema's rule),
+    # and 21:9 is a frame it draws
+    for a in fal.image_aspects("ideogram4.6"):
+        size = fal.image_request("ideogram4.6", "x", aspect=a)[1]["image_size"]
+        assert size["width"] % 32 == 0 and size["height"] % 32 == 0, (a, size)
+    assert "21:9" in fal.image_aspects("ideogram4.6")
+    # Happy Wan: Wan 3.0's start-frame field, an INT duration, 720p by default
+    _, body = fal.build_body("p", model="happy-wan", image_url="https://r2.example/s.jpg", duration=12)
+    assert body == {"prompt": "p", "start_image_url": "https://r2.example/s.jpg", "duration": 12, "resolution": "720p"}
+    model_id, body = fal.build_body("p", model="happy-wan-prime", aspect_ratio="21:9")
+    assert model_id == "alibaba/happy-wan/prime/text-to-video" and body["aspect_ratio"] == "21:9"
+    assert fal.estimate_cost(1, model="happy-wan", duration=5) == 0.50
+    assert fal.estimate_cost(1, model="happy-wan-prime", duration=5, resolution="1080p") == 1.40
