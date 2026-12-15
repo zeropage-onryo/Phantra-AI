@@ -115,6 +115,18 @@ RULES: dict[str, dict[str, Any]] = {
             "https://fal.ai/models/xai/grok-imagine-video/v1.5/text-to-video",
         ),
     },
+    "flux": {
+        "checked": "2026-12-15",
+        # fal's schema says the prompt describes "subjects, action, camera,
+        # and sound" and nothing about leaving the start frame's content
+        # out, so the text is not shortened; there is no negative field
+        "anchored": "full",
+        "negative_field": False,
+        "sources": (
+            "https://fal.ai/models/blackforestlabs/flux-3.1/text-to-video",
+            "https://fal.ai/models/blackforestlabs/flux-3.1/image-to-video",
+        ),
+    },
 }
 
 

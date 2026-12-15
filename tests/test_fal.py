@@ -943,3 +943,75 @@ def test_every_image_model_sends_an_image_size_fal_accepts():
                 v = body["image_size"]
                 assert (isinstance(v, str) and v in named) or (isinstance(v, dict) and set(v) == {"width", "height"}
                                       and all(isinstance(n, int) for n in v.values())), (model, aspect, v)
+
+
+def test_the_2026_12_08_upgrades_price_and_shape_as_their_schemas_say():
+    """Seedream 5.5, FLUX 3.1 (+ Fast), Ideogram 4.6 and Happy Wan (+ Prime),
+    each read off fal's queue OpenAPI schema and rate card on 2026-12-08."""
+    # Seedream 5.5: ~4MP doubled frames inside the $0.0525 tier and 5.5's
+    # pixel bounds, +$0.012 per reference actually handed (capped at 10)
+    assert fal.image_usd("seedream5.5", "1:1") == 0.0525
+    assert fal.image_usd("seedream5.5", "1:1", references=2) == 0.0765
+    assert fal.image_usd("seedream5.5", "1:1", references=40) == round(0.0525 + 0.012 * 10, 4)
+    for a in fal.IMAGE_SIZES:
+        w, h = fal.image_request("seedream5.5", "x", aspect=a)[1]["image_size"].values()
+        assert 921_600 <= w * h <= 4_624_220, (a, w, h)
+    endpoint, body, used = fal.image_request("seedream5.5", "x", reference_urls=["https://r2.example/a.jpg"])
+    assert endpoint == "bytedance/seedream/v5.5/edit" and used == 1 and body["output_format"] == "jpeg"
+    # FLUX 3.1: an aspect string, flat per image, references free
+    for key, usd in (("flux3.1", 0.03), ("flux3.1-fast", 0.015)):
+        assert fal.image_usd(key, "21:9", references=5) == usd
+        assert fal.image_request(key, "x", aspect="21:9")[1] == {"prompt": "x", "aspect_ratio": "21:9"}
+        assert fal.image_max_refs(key) == 10
+    # Ideogram 4.6: every explicit size a multiple of 32 (its schema's rule),
+    # and 21:9 is a frame it draws
+    for a in fal.image_aspects("ideogram4.6"):
+        size = fal.image_request("ideogram4.6", "x", aspect=a)[1]["image_size"]
+        assert size["width"] % 32 == 0 and size["height"] % 32 == 0, (a, size)
+    assert "21:9" in fal.image_aspects("ideogram4.6")
+    # Happy Wan: Wan 3.0's start-frame field, an INT duration, 720p by default
+    _, body = fal.build_body("p", model="happy-wan", image_url="https://r2.example/s.jpg", duration=12)
+    assert body == {"prompt": "p", "start_image_url": "https://r2.example/s.jpg", "duration": 12, "resolution": "720p"}
+    model_id, body = fal.build_body("p", model="happy-wan-prime", aspect_ratio="21:9")
+    assert model_id == "alibaba/happy-wan/prime/text-to-video" and body["aspect_ratio"] == "21:9"
+    assert fal.estimate_cost(1, model="happy-wan", duration=5) == 0.50
+    assert fal.estimate_cost(1, model="happy-wan-prime", duration=5, resolution="1080p") == 1.40
+
+
+def test_nano_banana_3_prices_and_shapes_as_its_schema_says():
+    """Read off fal's queue OpenAPI schema and token rates on 2026-12-15."""
+    # the hold covers a 1K still's 1,120 image tokens with room for thinking
+    assert fal.image_usd("nano-banana-3", "9:16") == 0.05 > 1120 * 35.294 / 1e6
+    assert fal.image_usd("nano-banana-3", "1:1", references=3) == 0.056
+    assert fal.image_usd("nano-banana-3", "1:1", references=40) == 0.078
+    assert fal.image_request("nano-banana-3", "a can", aspect="9:16") == (
+        "google/nano-banana-3",
+        {"prompt": "a can", "output_format": "jpeg", "aspect_ratio": "9:16"}, 0)
+    urls = [f"https://r2.example/{i}.jpg" for i in range(16)]
+    endpoint, body, used = fal.image_request("nano-banana-3", "a can", reference_urls=urls)
+    assert endpoint == "google/nano-banana-3/edit" and used == 14 and body["image_urls"] == urls[:14]
+
+
+def test_flux_3_1_video_prices_and_shapes_as_its_schema_says():
+    """Read off fal's queue OpenAPI schema and rate card on 2026-12-15, at the
+    FULL rate: fal's launch discount ends 2027-01-06."""
+    from src import providers, shot
+    model_id, body = fal.build_body("p", model="flux3.1-video", aspect_ratio="21:9", duration=3)
+    assert model_id == "blackforestlabs/flux-3.1/text-to-video"
+    assert body == {"prompt": "p", "duration": 5, "aspect_ratio": "21:9", "resolution": "720p"}
+    model_id, body = fal.build_body("p", model="flux3.1-video", duration=40, resolution="2160p",
+                                    image_url="https://r2.example/s.jpg")
+    assert model_id == "blackforestlabs/flux-3.1/image-to-video"
+    assert body == {"prompt": "p", "image_url": "https://r2.example/s.jpg", "duration": 20,
+                    "resolution": "2160p"}
+    for tier, usd in (("720p", 0.6), ("1080p", 1.1), ("1440p", 1.4), ("2160p", 2.05)):
+        assert fal.estimate_cost(1, model="flux3.1-video", duration=5, resolution=tier) == usd
+        assert providers.band_for("fal", "flux3.1-video", tier).tier == (
+            "standard" if tier == "720p" else "creator")
+    # its reference endpoint bills a dearer card and is not wired
+    assert fal.ref_max("flux3.1-video") == 0
+    prompt = shot.render(shot.Shot(subject="a gloved hand", action="closes a steel drawer",
+                                   camera="push_in", size="close", setting="a garage",
+                                   lighting="", audio="the metallic clunk", look=""), "flux")
+    assert prompt == ("Close shot: a gloved hand closes a steel drawer in a garage. "
+                      "The camera pushes in slowly. Sound: the metallic clunk.")

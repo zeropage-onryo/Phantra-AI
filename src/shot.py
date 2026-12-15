@@ -375,6 +375,31 @@ def render_grok(shot: Shot) -> str:
     return " ".join(sentences)
 
 
+# FLUX 3.1 Video (Black Forest Labs, on fal since 2026-12-15) -- plain prose
+# in the order fal's schema names for the prompt: subjects, action, camera,
+# and sound. Sound is made with the picture and has no switch, so it is
+# always written. A general pattern, not a verified dialect, so `verified`
+# stays None. The camera wording is Grok's: plain sentences, no vendor terms.
+FLUX_CAMERA = dict(GROK_CAMERA)
+
+
+def render_flux(shot: Shot) -> str:
+    """FLUX 3.1 Video: a sized shot of the subject doing the action in the
+    setting, the camera, light and look, then the sound."""
+    size = _readable_size(shot.size)
+    camera = FLUX_CAMERA[shot.camera]
+    sentences = [
+        f"{size[:1].upper()}{size[1:]} shot: {shot.subject} {shot.action}"
+        + (f" in {shot.setting}" if shot.setting.strip() else "") + ".",
+        f"{camera[:1].upper()}{camera[1:]}.",
+    ]
+    light = _phrase(shot.lighting, shot.look)
+    if light:
+        sentences.append(f"{light[:1].upper()}{light[1:]}.")
+    sentences.append(f"Sound: {shot.audio.strip() or 'ambient sound only, no dialogue'}.")
+    return " ".join(sentences)
+
+
 # OpenArt Director — conversational, not a prompt syntax. Checked
 # 2026-08-20 against OpenArt's own blog and the Director user manual
 # (director-user-manual.vercel.app): Director organizes Story → Scenes →
@@ -463,6 +488,7 @@ PLATFORMS: dict[str, Platform] = {
     "ltx": Platform("ltx", LTX_CAMERA, render_ltx, verified="2026-08-04"),
     "wan": Platform("wan", WAN_CAMERA, render_wan, verified="2026-08-04"),
     "grok": Platform("grok", GROK_CAMERA, render_grok, verified=None),
+    "flux": Platform("flux", FLUX_CAMERA, render_flux, verified=None),
     "openart": Platform("openart", CAMERA_PROSE, render_openart, verified="2026-08-20"),
 }
 

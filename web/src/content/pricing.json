@@ -11,6 +11,9 @@
     "veo3.1": "1.15",
     "veo3.1-fast": "1.5",
     "wan3": "1.5",
+    "happy-wan": "1.5",
+    "happy-wan-prime": "1.5",
+    "flux3.1-video": "1.5",
     "grok1.5": "1.64",
     "grok1.5-lite": "1.73",
     "ltx2.3": "2.0",
@@ -139,6 +142,28 @@
     },
     {
       "provider": "fal",
+      "model": "happy-wan",
+      "name": "Happy Wan",
+      "blurb": "Alibaba's newest Wan, with sound, up to 30 seconds and 1080p.",
+      "tier": "standard",
+      "max_seconds": null,
+      "seconds": 5,
+      "credits": 75,
+      "frame": "720p"
+    },
+    {
+      "provider": "fal",
+      "model": "happy-wan-prime",
+      "name": "HappyWan Prime",
+      "blurb": "Happy Wan's top tier, with sound, up to 30 seconds and 1080p.",
+      "tier": "standard",
+      "max_seconds": null,
+      "seconds": 5,
+      "credits": 105,
+      "frame": "720p"
+    },
+    {
+      "provider": "fal",
       "model": "kling3-turbo-pro",
       "name": "Kling 3 Turbo Pro",
       "blurb": "Cinematic motion, strong on people.",
@@ -223,6 +248,17 @@
       "max_seconds": null,
       "seconds": 5,
       "credits": 26,
+      "frame": "720p"
+    },
+    {
+      "provider": "fal",
+      "model": "flux3.1-video",
+      "name": "FLUX 3.1 Video",
+      "blurb": "Black Forest Labs' video model, with sound, up to 20 seconds and 4K.",
+      "tier": "standard",
+      "max_seconds": null,
+      "seconds": 5,
+      "credits": 90,
       "frame": "720p"
     },
     {
