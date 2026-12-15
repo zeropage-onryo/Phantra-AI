@@ -146,6 +146,8 @@ MARKUP_BY_MODEL: dict[str, str] = {
     # Happy Wan (2026-12-08): Wan 3.0's family, Wan 3.0's markup
     "happy-wan": "1.5",
     "happy-wan-prime": "1.5",
+    # FLUX 3.1 Video (2026-12-15): the markup Kling and Wan carry
+    "flux3.1-video": "1.5",
     "grok1.5": "1.64",
     "grok1.5-lite": "1.73",
     "ltx2.3": "2.0",
@@ -1306,6 +1308,7 @@ CATALOG_MODELS: tuple[tuple[str, str, str, str], ...] = (
     ("fal", "veo3.1-fast", "Veo 3.1 Fast", "Veo 3.1's quick tier, with sound, at about a third of the price."),
     ("fal", "grok1.5", "Grok Imagine 1.5", "xAI's video model, with sound, 1 to 15 seconds, seven frame shapes."),
     ("fal", "grok1.5-lite", "Grok Imagine 1.5 Lite", "Grok's quick tier, with sound, up to 1080p."),
+    ("fal", "flux3.1-video", "FLUX 3.1 Video", "Black Forest Labs' video model, with sound, up to 20 seconds and 4K."),
 )
 
 

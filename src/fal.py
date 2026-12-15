@@ -503,6 +503,32 @@ VIDEO_MODELS: dict[str, dict] = {
         "checked": "2026-10-23",
         "source": "https://fal.ai/models/xai/grok-imagine-video/v1.5/lite/text-to-video",
     },
+    # FLUX 3.1 Video (added 2026-12-15, the model watch's 2026-12-10 digest;
+    # Mike's go-ahead). Black Forest Labs' own namespace again, read that day
+    # off the queue OpenAPI schemas and model-page rate cards: duration an
+    # INTEGER 5-20 (or "auto", never sent), aspect_ratio on text-to-video,
+    # `image_url` the start frame, sound made with the picture (no switch)
+    # and in the rate. 720p is the native render; 1080p, 1440p and 2160p are
+    # that render put through fal's video upscaler. $0.12 / $0.22 / $0.28 /
+    # $0.41 a second. fal's pages carry 50% off until 2026-12-23 08:00 UTC,
+    # then 25% off until 2027-01-06 08:00 UTC, and its pricing API answers
+    # the discounted $0.06; the FULL rate is the one priced, so no quote is
+    # under the invoice when the offer ends. NOT wired: reference-to-video
+    # (up to 8 references), which bills a HIGHER card ($0.13 / $0.23 / $0.30
+    # / $0.44) than REF2V's rows can say, and the Fast tier.
+    "flux3.1-video": {
+        "t2v": "blackforestlabs/flux-3.1/text-to-video",
+        "i2v": "blackforestlabs/flux-3.1/image-to-video",
+        "params": ("duration", "resolution", "aspect_ratio"),
+        "durations": (5, 20),
+        "duration_wire": "int",
+        "resolutions": ("720p", "1080p", "1440p", "2160p"),
+        "default_resolution": "720p",
+        "prices": {"720p": 0.12, "1080p": 0.22, "1440p": 0.28, "2160p": 0.41},
+        "platform": "flux",
+        "checked": "2026-12-15",
+        "source": "https://fal.ai/models/blackforestlabs/flux-3.1/text-to-video",
+    },
 }
 
 for _key, _spec in VIDEO_MODELS.items():
@@ -653,6 +679,7 @@ T2V_ASPECTS: dict[str, tuple[str, ...]] = {
     "grok1.5": ("16:9", "9:16", "1:1", "4:3", "3:4", "3:2", "2:3"),
     "grok1.5-lite": ("16:9", "9:16", "1:1", "4:3", "3:4", "3:2", "2:3"),
     "kling4": ("16:9", "9:16", "1:1", "21:9"),
+    "flux3.1-video": ("16:9", "9:16", "1:1", "4:3", "3:4", "21:9"),
 }
 
 
@@ -761,6 +788,8 @@ PLATFORM_MODELS: dict[str, str] = {
     # Grok Imagine through fal since 2026-10-23: Lite is the family's
     # cheapest-credible, 1.5 is one pick away on the card.
     "grok": "grok1.5-lite",
+    # FLUX 3.1 Video through fal since 2026-12-15, the family's one clip model.
+    "flux": "flux3.1-video",
 }
 # What generations_today() counts for the FAL daily cap: every tool name
 # this adapter can write. NOT "fal" -- a row is logged under the platform
@@ -883,6 +912,36 @@ IMAGE_MODELS: dict[str, dict] = {
         "usd_per_image": 0.15,
         "checked": "2026-10-04 (fal page via search: 1K/2K $0.15; 4K $0.30, not offered here)",
         "source": "https://fal.ai/models/fal-ai/nano-banana-pro",
+    },
+    # Nano Banana 3 (added 2026-12-15 beside Pro, the model watch's 2026-12-09
+    # digest; Mike's go-ahead). NOTE THE NAMESPACE: `google/`, not fal-ai/.
+    # Read that day off the queue OpenAPI schemas and fal's model page:
+    # `aspect_ratio` as a string (every composer frame is on its list),
+    # `resolution` 1K / 2K / 4K / 8K left at the default 1K. fal bills it BY
+    # TOKEN: $35.294 per million image tokens, $8.823 text and thinking,
+    # $1.764 input. Google's price page puts a 1K still at 1,120 image
+    # tokens, so the picture is $0.0395; the $0.05 held here leaves room for
+    # about 1,190 thinking tokens at fal's default `medium` level. That room is an
+    # ESTIMATE: check the first real invoices. A reference is priced at
+    # 1,120 input tokens, $0.002 (`usd_per_reference`). Up to 14 references
+    # (Google's image guide; fal's schema sets no limit). `background`
+    # (transparent PNG), web search and the layer / SVG endpoints exist and
+    # are not wired.
+    "nano-banana-3": {
+        "label": "Nano Banana 3",
+        "note": "Google's newest image model; precise edits and text, takes up to 14 references.",
+        "endpoint": "google/nano-banana-3",
+        "edit": "google/nano-banana-3/edit",
+        "size": "aspect",
+        # fal's default is png; the studio files every still as a .jpg
+        "output_format": "jpeg",
+        "min_prompt": 3,
+        "max_references": 14,
+        "params": ("aspect_ratio", "resolution"),
+        "usd_per_image": 0.05,
+        "usd_per_reference": 0.002,
+        "checked": "2026-12-15 (fal page + queue OpenAPI: by token; a 1K still $0.0395 plus thinking)",
+        "source": "https://fal.ai/models/google/nano-banana-3",
     },
     # Seedream 4.5 replaced 4.0 on 2026-10-08 (Mike: "upgrade those models
     # in my python with fal"), read off the queue OpenAPI schema that day.

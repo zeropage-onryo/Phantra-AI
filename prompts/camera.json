@@ -53,6 +53,6 @@
     ["dolly_zoom", "macro", "A dolly zoom needs room to move, and macro is inches from the subject."]
   ],
   "_placement_about": "Where the camera line goes, by model family, from each vendor's own order: Veo leads with cinematography (veo.md 3, 'Conflicts'), Seedance writes the camera move first inside a shot (seedance.md 6); LTX wants the action first with the camera woven in after (ltx.md 'Order'), Kling puts camera after subject, action and scene (kling.md 3). Unlisted families take the tail.",
-  "placement": {"veo": "lead", "seedance": "lead", "ltx": "tail", "kling": "tail", "wan": "tail", "grok": "tail"},
+  "placement": {"veo": "lead", "seedance": "lead", "ltx": "tail", "kling": "tail", "wan": "tail", "grok": "tail", "flux": "tail"},
   "clip_line": "Use {tag} as the camera movement reference only: follow its camera path and speed, and take nothing else from it (not its subject, set, light or look)."
 }

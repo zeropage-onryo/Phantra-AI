@@ -255,6 +255,9 @@ BANDS: dict[tuple[str, str], Band] = {
     # sit with the standard models; 1.5 at 1080p ($0.25/s) is a creator render
     ("fal", "grok1.5-lite"): Band("standard"),
     ("fal", "grok1.5"): Band("standard"),
+    # FLUX 3.1 Video (2026-12-15): 720p ($0.12/s) is under Kling 3 Turbo;
+    # its upscaled frames ($0.22-$0.41/s) are creator renders (BAND_BY_FRAME)
+    ("fal", "flux3.1-video"): Band("standard"),
 }
 
 BAND_BY_FRAME: dict[tuple[str, str, str], Band] = {
@@ -262,6 +265,9 @@ BAND_BY_FRAME: dict[tuple[str, str, str], Band] = {
     ("fal", "seedance2.5", "1080p"): Band("premium"),
     ("fal", "grok1.5", "1080p"): Band("creator"),
     ("fal", "happy-wan-prime", "1080p"): Band("creator"),
+    ("fal", "flux3.1-video", "1080p"): Band("creator"),
+    ("fal", "flux3.1-video", "1440p"): Band("creator"),
+    ("fal", "flux3.1-video", "2160p"): Band("creator"),
 }
 
 

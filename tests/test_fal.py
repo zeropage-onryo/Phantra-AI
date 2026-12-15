@@ -976,3 +976,42 @@ def test_the_2026_12_08_upgrades_price_and_shape_as_their_schemas_say():
     assert model_id == "alibaba/happy-wan/prime/text-to-video" and body["aspect_ratio"] == "21:9"
     assert fal.estimate_cost(1, model="happy-wan", duration=5) == 0.50
     assert fal.estimate_cost(1, model="happy-wan-prime", duration=5, resolution="1080p") == 1.40
+
+
+def test_nano_banana_3_prices_and_shapes_as_its_schema_says():
+    """Read off fal's queue OpenAPI schema and token rates on 2026-12-15."""
+    # the hold covers a 1K still's 1,120 image tokens with room for thinking
+    assert fal.image_usd("nano-banana-3", "9:16") == 0.05 > 1120 * 35.294 / 1e6
+    assert fal.image_usd("nano-banana-3", "1:1", references=3) == 0.056
+    assert fal.image_usd("nano-banana-3", "1:1", references=40) == 0.078
+    assert fal.image_request("nano-banana-3", "a can", aspect="9:16") == (
+        "google/nano-banana-3",
+        {"prompt": "a can", "output_format": "jpeg", "aspect_ratio": "9:16"}, 0)
+    urls = [f"https://r2.example/{i}.jpg" for i in range(16)]
+    endpoint, body, used = fal.image_request("nano-banana-3", "a can", reference_urls=urls)
+    assert endpoint == "google/nano-banana-3/edit" and used == 14 and body["image_urls"] == urls[:14]
+
+
+def test_flux_3_1_video_prices_and_shapes_as_its_schema_says():
+    """Read off fal's queue OpenAPI schema and rate card on 2026-12-15, at the
+    FULL rate: fal's launch discount ends 2027-01-06."""
+    from src import providers, shot
+    model_id, body = fal.build_body("p", model="flux3.1-video", aspect_ratio="21:9", duration=3)
+    assert model_id == "blackforestlabs/flux-3.1/text-to-video"
+    assert body == {"prompt": "p", "duration": 5, "aspect_ratio": "21:9", "resolution": "720p"}
+    model_id, body = fal.build_body("p", model="flux3.1-video", duration=40, resolution="2160p",
+                                    image_url="https://r2.example/s.jpg")
+    assert model_id == "blackforestlabs/flux-3.1/image-to-video"
+    assert body == {"prompt": "p", "image_url": "https://r2.example/s.jpg", "duration": 20,
+                    "resolution": "2160p"}
+    for tier, usd in (("720p", 0.6), ("1080p", 1.1), ("1440p", 1.4), ("2160p", 2.05)):
+        assert fal.estimate_cost(1, model="flux3.1-video", duration=5, resolution=tier) == usd
+        assert providers.band_for("fal", "flux3.1-video", tier).tier == (
+            "standard" if tier == "720p" else "creator")
+    # its reference endpoint bills a dearer card and is not wired
+    assert fal.ref_max("flux3.1-video") == 0
+    prompt = shot.render(shot.Shot(subject="a gloved hand", action="closes a steel drawer",
+                                   camera="push_in", size="close", setting="a garage",
+                                   lighting="", audio="the metallic clunk", look=""), "flux")
+    assert prompt == ("Close shot: a gloved hand closes a steel drawer in a garage. "
+                      "The camera pushes in slowly. Sound: the metallic clunk.")

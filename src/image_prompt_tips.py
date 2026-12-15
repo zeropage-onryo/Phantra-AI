@@ -88,6 +88,8 @@ TIPS["nano-banana-pro"] = TIPS["nano"]
 # 2026-12-08: no 5.5 or 4.6 guide found; the same vendor's guide for the
 # previous version is the honest stand-in (GPT Image 2.5's rule above).
 # FLUX 3.1 gets no row: the FLUX.2 guide is a different generation.
+# Nano Banana 3 the same (2026-12-15): Google's Pro guide stands in.
+TIPS["nano-banana-3"] = TIPS["nano"]
 TIPS["seedream5.5"] = TIPS["seedream4.5"]
 TIPS["ideogram4.6"] = TIPS["ideogram4.5"]
 
