@@ -43,6 +43,11 @@ from typing import Optional
 
 API = os.environ.get("REPLICATE_API", "https://api.replicate.com/v1").rstrip("/")
 TOKEN_ENV = ("REPLICATE_API_TOKEN",)
+# Replicate sits behind Cloudflare, which refuses Python's default
+# User-Agent ("Python-urllib/3.x") with a 403, error 1010
+# `browser_signature_banned`: every Seedance 2.5 submit from Fly on
+# 2026-11-15 and 2026-11-27 died there, before a prediction existed.
+USER_AGENT = "phantra/1.0 (+https://phantra.ai)"
 # fal_requests.model_id prefix: how the sweep tells a Replicate receipt
 PREFIX = "replicate:"
 
@@ -117,7 +122,7 @@ def _call(url: str, data: Optional[dict] = None, *, method: Optional[str] = None
     req = urllib.request.Request(
         url, data=json.dumps(data).encode() if data is not None else None,
         headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json",
-                 "Accept": "application/json"},
+                 "Accept": "application/json", "User-Agent": USER_AGENT},
         method=method or ("POST" if data is not None else "GET"))
     try:
         with urllib.request.urlopen(req, timeout=60) as response:
