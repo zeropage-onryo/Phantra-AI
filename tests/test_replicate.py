@@ -151,3 +151,22 @@ def test_the_sweep_reads_a_replicate_receipt_through_replicate(monkeypatch):
     assert fal_requests._recover_one(row, http=None, dsn=None)["outcome"] == "released"
     assert failed and "flagged as sensitive" in failed[0]
     assert fake.calls[0][0] == fake.GET
+
+
+def test_a_call_names_the_studio_never_pythons_default_agent(monkeypatch):
+    """Cloudflare in front of Replicate bans "Python-urllib/3.x" (403, error
+    1010): every Seedance 2.5 submit from Fly failed on it in November 2026."""
+    import io
+    import urllib.request
+
+    seen = {}
+
+    def urlopen(req, timeout=None):
+        seen["agent"] = req.get_header("User-agent")
+        return io.BytesIO(b"{}")
+
+    monkeypatch.setenv("REPLICATE_API_TOKEN", "r8_test")
+    monkeypatch.setattr(urllib.request, "urlopen", urlopen)
+    replicate._call(replicate.submit_url("bytedance/seedance-2.5"), {"input": {}})
+    assert seen["agent"] == replicate.USER_AGENT
+    assert "urllib" not in seen["agent"].lower()
