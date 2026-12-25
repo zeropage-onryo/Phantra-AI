@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What you can make, public page</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#0b0b0b}
+a{color:#f4f3f2}a:hover{color:#fee32d}
+.nav{flex:1 1 320px;min-width:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}.nav>*{flex:none;white-space:nowrap}
+@media (max-width:900px){.nav{order:3;flex-basis:100%}.end{margin-left:auto}}
+:focus-visible{outline:2px solid #fee32d;outline-offset:2px}
+.card img,.card video{transition:transform .5s cubic-bezier(.22,.61,.36,1)}.card:hover img,.card:hover video{transform:scale(1.03)}
+@media (prefers-reduced-motion:reduce){.card img,.card video{transition:none}}
+</style>
+</helmet>
+<div style="background: #0b0b0b; color: #f4f3f2; font-family: Inter, system-ui, sans-serif">
+  <header style="box-sizing: border-box; max-width: 1440px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 32px">
+    <a href="#top" aria-label="Phantra home" style="display: flex; align-items: center; height: 44px"><img src="@logo.svg@" alt="Phantra" style="display: block; height: 27px; width: auto"></a>
+    <nav aria-label="On this page" class="nav">
+      <sc-for list="{{ groups }}" as="g" hint-placeholder-count="4"><a href="{{ g.jump }}" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; font-size: 15px; font-weight: 500; text-decoration: none; color: #cdc9c0">{{ g.title }}</a></sc-for>
+    </nav>
+    <a class="end" href="Main.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 12px; background: #fee32d; color: #0a0a0b; font-size: 15px; font-weight: 700; text-decoration: none">Start free</a>
+  </header>
+
+  <section id="top" style="box-sizing: border-box; max-width: 1440px; margin: 0 auto; padding: 40px 24px 72px; display: flex; flex-wrap: wrap; align-items: stretch; gap: 32px">
+    <div style="flex: 1 1 460px; display: flex; flex-direction: column; justify-content: space-between; gap: 40px">
+      <h1 style="margin: 0; font: 400 clamp(72px, 10vw, 148px)/0.94 Anton, Impact, sans-serif; text-transform: uppercase">What you can <span style="color: #fee32d">make</span></h1>
+      <div>
+        <p style="margin: 0 0 24px; max-width: 44ch; font-size: 19px; line-height: 1.5; color: #cdc9c0">AI video, ads and short films from your idea and your own photos. Pick what you are making and start from there.</p>
+        <a href="Main.dc.html" style="display: inline-flex; align-items: center; min-height: 56px; padding: 0 28px; border-radius: 14px; background: #fee32d; color: #0a0a0b; font-size: 17px; font-weight: 700; text-decoration: none">Start with 100 free credits</a>
+      </div>
+    </div>
+    <video data-auto="1" muted="{{ true }}" loop="{{ true }}" playsInline="{{ true }}" poster="@p_city_giant.jpg@" src="@v_hero.mp4@" aria-label="A giant walks down a city street between the cars" style="display: block; flex: 1.2 1 520px; min-width: 0; width: 100%; height: 620px; object-fit: cover; object-position: 50% 70%; border-radius: 14px"></video>
+  </section>
+
+  <sc-for list="{{ groups }}" as="g" hint-placeholder-count="4">
+    <section id="{{ g.id }}" style="box-sizing: border-box; max-width: 1440px; margin: 0 auto; padding: 0 24px 72px">
+      <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px; margin-bottom: 24px">
+        <h2 style="margin: 0; font: 400 48px/1 Anton, Impact, sans-serif; text-transform: uppercase">{{ g.title }}</h2>
+        <p style="margin: 0; font-size: 17px; line-height: 1.5; color: #b3afa6">{{ g.line }}</p>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 24px 12px">
+        <sc-for list="{{ g.cards }}" as="c" hint-placeholder-count="4">
+          <a class="card" href="{{ c.href }}" style="display: flex; flex-direction: column; gap: 12px; text-decoration: none">
+            <span style="display: block; overflow: hidden; border-radius: 14px; height: 300px"><img src="{{ c.img }}" alt="" style="display: block; width: 100%; height: 100%; object-fit: cover; object-position: {{ c.focus }}"></span>
+            <span style="font-size: 18px; font-weight: 600; line-height: 1.3">{{ c.name }}</span>
+          </a>
+        </sc-for>
+      </div>
+    </section>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2740}}'>
+class Component extends DCLogic {
+  componentDidMount() {
+    this.mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    this.sync = () => document.querySelectorAll('video[data-auto]').forEach((v) => { if (this.mq.matches) v.pause(); else { v.muted = true; const p = v.play(); if (p) p.catch(() => {}); } });
+    this.sync(); this.mq.addEventListener('change', this.sync);
+  }
+  componentWillUnmount() { this.mq.removeEventListener('change', this.sync); }
+  renderVals() {
+    const c = (name, img, href, focus) => ({ name, img, href: href || 'Main.dc.html', focus: focus || '50% 40%' }), V = 'Video.dc.html';
+    const g = (id, title, line, cards) => ({ id, jump: '#' + id, title, line, cards });
+    return { groups: [
+      g('video', 'Video', 'Turn a sentence or a photo into a clip.', [c('AI Video Generator', '@p_meltdown.jpg@', V), c('Text to Video', '@s_trailer.jpg@', V, '50% 80%'), c('Image to Video', '@p_bullet_time.jpg@', V), c('Photo to Talking Video', '@s_hook.jpg@'), c('Consistent Character Video', '@p_echo_crowd.jpg@')]),
+      g('ads', 'Ads and marketing', 'Product ads, commercials and creator-style spots from your own photos.', [c('AI Ad Generator', '@s_product_ad.jpg@'), c('AI Commercial Generator', '@s_launch_teaser.jpg@'), c('AI UGC Video Generator', '@s_ugc.jpg@')]),
+      g('social', 'Social', 'Vertical video made for the feed.', [c('AI TikTok Video Generator', '@s_event.jpg@'), c('AI Instagram Reels Maker', '@s_day_in_life.jpg@'), c('AI YouTube Shorts Maker', '@s_gym.jpg@')]),
+      g('film', 'Film and story', 'Shorts, trailers and music videos, planned shot by shot.', [c('AI Movie Maker', '@p_iris_dive.jpg@', '', '50% 25%'), c('AI Short Film Maker', '@s_period.jpg@'), c('AI Trailer Maker', '@s_scifi.jpg@'), c('AI Storyboard Generator', '@s_horror.jpg@'), c('AI Music Video Generator', '@s_music_video.jpg@')])
+    ] };
+  }
+}
+</script>
+</body>
+</html>

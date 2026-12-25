@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Video on a phone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#0b0b0b}
+*{scrollbar-width:none}
+a{color:#f4f3f2}a:hover{color:#fee32d}
+textarea::placeholder{color:#8e8c8a}
+:focus-visible{outline:2px solid #fee32d;outline-offset:2px}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; background: #0b0b0b; color: #f4f3f2; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+  <header style="flex: none; display: flex; align-items: center; justify-content: space-between; padding: 8px 16px">
+    <a href="HomePhone.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; font-size: 16px; font-weight: 600; text-decoration: none">Back</a>
+    <span style="font-size: 14px; font-weight: 600">100 credits</span>
+  </header>
+  <main style="flex: 1; min-height: 0; overflow-y: auto; padding: 4px 16px 20px">
+    <h1 style="margin: 0 0 16px; font: 400 42px/1 Anton, Impact, sans-serif; text-transform: uppercase">{{ title }}</h1>
+    <sc-if value="{{ done }}" hint-placeholder-val="{{ false }}">
+      <video autoPlay="{{ true }}" muted="{{ true }}" loop="{{ true }}" playsInline="{{ true }}" controls="{{ true }}" poster="{{ made.poster }}" src="{{ made.src }}" aria-label="Example finished clip" style="display: block; width: 100%; height: 320px; object-fit: cover; border-radius: 14px"></video>
+      <p role="status" style="margin: 12px 0 0; font-size: 15px; line-height: 1.5; color: #b3afa6">Example result. Nothing was rendered or charged.</p>
+    </sc-if>
+    <sc-if value="{{ start }}" hint-placeholder-val="{{ true }}">
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 10px">
+        <sc-for list="{{ samples }}" as="c" hint-placeholder-count="4">
+          <button type="button" aria-pressed="{{ c.on }}" onClick="{{ c.use }}" style="padding: 0; border: 0; background: transparent; color: #f4f3f2; text-align: left; display: flex; flex-direction: column; gap: 8px"><img src="{{ c.poster }}" alt="" style="box-sizing: border-box; display: block; width: 100%; height: 168px; object-fit: cover; border-radius: 12px; outline: 3px solid {{ c.ring }}; outline-offset: -3px"><span style="font: 600 15px/1.3 Inter, system-ui, sans-serif">{{ c.name }}</span></button>
+        </sc-for>
+      </div>
+    </sc-if>
+  </main>
+  <section aria-label="Your clip" style="flex: none; box-sizing: border-box; padding: 14px 16px 18px; border-radius: 20px 20px 0 0; background: #151514; border-top: 1px solid #3a3935; display: flex; flex-direction: column; gap: 12px">
+    <label for="prompt" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">What happens?</label>
+    <textarea id="prompt" rows="3" value="{{ text }}" onChange="{{ type }}" placeholder="What happens? Or tap one above" style="box-sizing: border-box; width: 100%; resize: none; border: 0; background: transparent; color: #f4f3f2; font: 400 16px/1.45 Inter, system-ui, sans-serif"></textarea>
+    <div style="display: flex; gap: 8px">
+      <button type="button" onClick="{{ addPhoto }}" style="flex: 1.2; min-height: 44px; border: 1px solid #3a3935; border-radius: 12px; background: transparent; color: #f4f3f2; font: 600 14px Inter, system-ui, sans-serif">{{ photoLabel }}</button>
+      <button type="button" onClick="{{ nextLen }}" aria-label="Length, press to change" style="flex: 0.7; min-height: 44px; border: 1px solid #3a3935; border-radius: 12px; background: transparent; color: #f4f3f2; font: 600 14px Inter, system-ui, sans-serif">{{ len }}s</button>
+      <button type="button" onClick="{{ nextShape }}" aria-label="Shape, press to change" style="flex: 0.7; min-height: 44px; border: 1px solid #3a3935; border-radius: 12px; background: transparent; color: #f4f3f2; font: 600 14px Inter, system-ui, sans-serif">{{ shape }}</button>
+    </div>
+    <button type="button" onClick="{{ nextModel }}" style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 14px; border: 1px solid #3a3935; border-radius: 12px; background: transparent; color: #f4f3f2; text-align: left"><img src="{{ logo }}" alt="" style="width: 20px; height: 20px"><span style="flex: 1; font: 600 15px Inter, system-ui, sans-serif">{{ model }}</span><span style="font: 600 14px Inter, system-ui, sans-serif; color: #fee32d">Change</span></button>
+    <button type="button" onClick="{{ generate }}" style="min-height: 54px; border: 0; border-radius: 14px; background: #fee32d; color: #0a0a0b; font: 700 17px Inter, system-ui, sans-serif">{{ button }}</button>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { text: '', used: -1, photo: false, len: 0, shape: 0, model: 0, busy: false, done: false }; }
+  componentWillUnmount() { clearTimeout(this.t); }
+  renderVals() {
+    const s = this.state;
+    const S = [
+      ['Meltdown', 'An astronaut in a neon ship corridor melts into a glossy puddle, suit and all.', '@p_meltdown.jpg@', '@v_meltdown.mp4@'],
+      ['Product orbit', 'The camera circles black headphones on a concrete plinth. One hard studio light.', '@p_product_orbit.jpg@', '@v_product_orbit.mp4@'],
+      ['Iris dive', 'A red-haired woman in a diner at night. The camera dives into her eye and comes out somewhere new.', '@p_iris_dive.jpg@', '@v_iris_dive.mp4@'],
+      ['Echo crowd', 'A man in a hood on a rooftop at sunrise. Copies of him fill the roof, all moving in step.', '@p_echo_crowd.jpg@', '@v_echo_crowd.mp4@']
+    ];
+    const M = [['Grok Imagine 1.5 Lite', '@l_grok.svg@', [26, 32]], ['Happy Wan', '@l_alibaba.svg@', [75, 90]], ['FLUX 3.1 Video', '@l_flux.svg@', [90, 108]]];
+    const shapes = ['9:16', '16:9', '1:1'], cost = M[s.model][2][s.len], pick = S[Math.max(0, s.used)];
+    return {
+      title: s.done ? 'Your clip' : 'Make a clip', done: s.done, start: !s.done, made: { poster: pick[2], src: pick[3] },
+      samples: S.map(([name, text, poster], i) => ({ name, poster, on: i === s.used, ring: i === s.used ? '#fee32d' : 'transparent', use: () => this.setState({ text, used: i }) })),
+      text: s.text, type: (e) => this.setState({ text: e.target.value }),
+      photoLabel: s.photo ? 'Photo added' : 'Add a photo', addPhoto: () => this.setState({ photo: !s.photo }),
+      len: [5, 6][s.len], nextLen: () => this.setState({ len: 1 - s.len }), shape: shapes[s.shape], nextShape: () => this.setState({ shape: (s.shape + 1) % 3 }),
+      model: M[s.model][0], logo: M[s.model][1], nextModel: () => this.setState({ model: (s.model + 1) % 3 }),
+      button: s.busy ? 'Making your clip' : s.done ? 'Make another' : !s.text.trim() ? 'Tap a clip to start' : cost > 100 ? 'Needs ' + (cost - 100) + ' more credits' : 'Generate for ' + cost + ' credits',
+      generate: () => {
+        if (s.busy) return;
+        if (s.done) { this.setState({ done: false, text: '', used: -1 }); return; }
+        if (!s.text.trim()) { this.setState({ text: S[0][1], used: 0 }); return; }
+        if (cost > 100) return;
+        this.setState({ busy: true }); this.t = setTimeout(() => this.setState({ busy: false, done: true }), 1200);
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

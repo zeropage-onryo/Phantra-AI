@@ -1,0 +1,10 @@
+{"v":3,"createdOnFiles":{"v":1,"at":"2026-12-25T05:20:00Z"},"title":"Phantra front end mockup, December 2026","launch":{"view":"canvas"},"pages":[],"boards":{
+"Main.dc.html":{"x":0,"y":0,"w":1440,"h":1780,"title":"1. Home","expand":"fill","is_interactive":true},
+"Video.dc.html":{"x":1520,"y":0,"w":1440,"h":1180,"title":"2. Video","expand":"fill","is_interactive":true},
+"Image.dc.html":{"x":3040,"y":0,"w":1440,"h":1400,"title":"3. Image","expand":"fill","is_interactive":true},
+"Menus.dc.html":{"x":0,"y":2080,"w":1440,"h":600,"title":"4. Top menu, A and B","expand":"fill","is_interactive":true},
+"Make.dc.html":{"x":1520,"y":2080,"w":1440,"h":2740,"title":"5. Public page","expand":"fill","is_interactive":true},
+"HomePhone.dc.html":{"x":3040,"y":2080,"w":390,"h":844,"title":"6. Home on a phone","is_interactive":true},
+"VideoPhone.dc.html":{"x":3510,"y":2080,"w":390,"h":844,"title":"7. Video on a phone","is_interactive":true},
+"Header.dc.html":{"x":0,"y":2800,"w":1440,"h":65,"title":"Shared header","expand":"fill","is_interactive":true}
+},"order":["Main.dc.html","Video.dc.html","Image.dc.html","Menus.dc.html","Make.dc.html","HomePhone.dc.html","VideoPhone.dc.html","Header.dc.html"],"notes":{},"designSystems":[]}

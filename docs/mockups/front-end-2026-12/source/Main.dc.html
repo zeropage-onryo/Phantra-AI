@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#0b0b0b}
+a{color:#f4f3f2}a:hover{color:#fee32d}
+textarea::placeholder{color:#8e8c8a}
+:focus-visible{outline:2px solid #fee32d;outline-offset:2px}
+textarea:focus-visible{outline:1px solid #55534f}
+.tile img,.tile video{transition:transform .5s cubic-bezier(.22,.61,.36,1)}
+.tile:hover img,.tile:hover video{transform:scale(1.03)}
+@media (prefers-reduced-motion:reduce){.tile img,.tile video{transition:none}}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #0b0b0b; color: #f4f3f2; font-family: Inter, system-ui, sans-serif">
+  <dc-import name="Header" active="Create" hint-size="100%,65px"></dc-import>
+
+  <section style="position: relative; overflow: hidden; min-height: 660px; display: flex; align-items: flex-end">
+    <video data-auto="1" muted="{{ true }}" loop="{{ true }}" playsInline="{{ true }}" preload="auto" poster="@p_city_giant.jpg@" src="@v_hero.mp4@" aria-label="A giant walks down a city street between the cars, made with Phantra's City giant effect" style="position: absolute; top: 0; right: 0; width: 74%; height: 100%; object-fit: cover; object-position: 50% 78%"></video>
+    <div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(90deg, #0b0b0b 26%, rgb(11 11 11 / 0.72) 44%, rgb(11 11 11 / 0) 68%), linear-gradient(0deg, #0b0b0b 0%, rgb(11 11 11 / 0) 26%)"></div>
+    <div style="position: relative; box-sizing: border-box; width: 100%; max-width: 1440px; margin: 0 auto; padding: 72px 24px 40px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px">
+      <div id="make" style="flex: 0 1 760px; min-width: 0">
+        <h1 style="margin: 0 0 28px; font: 400 clamp(56px, 8vw, 118px)/0.95 Anton, Impact, sans-serif; text-transform: uppercase; text-wrap: balance">What are we <span style="color: #fee32d">making?</span></h1>
+        <div style="box-sizing: border-box; padding: 18px; border-radius: 20px; background: #151514; border: 1px solid #3a3935; display: flex; flex-direction: column; gap: 14px">
+          <label for="idea" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">Your idea</label>
+          <textarea id="idea" rows="3" value="{{ text }}" onChange="{{ type }}" placeholder="{{ hint }}" style="box-sizing: border-box; width: 100%; resize: none; border: 0; outline-offset: 6px; background: transparent; color: #f4f3f2; font: 400 18px/1.5 Inter, system-ui, sans-serif"></textarea>
+          <sc-if value="{{ effect }}" hint-placeholder-val="{{ false }}">
+            <button type="button" onClick="{{ dropEffect }}" style="align-self: flex-start; min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: #7fb2ff; color: #0b0b0b; font: 600 13px Inter, system-ui, sans-serif; cursor: pointer">Effect: {{ effect }} &nbsp;×</button>
+          </sc-if>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+            <div role="group" aria-label="What to make" style="display: flex; padding: 3px; border-radius: 12px; background: #0b0b0b">
+              <button type="button" aria-pressed="{{ isImage }}" onClick="{{ pickImage }}" style="min-height: 40px; padding: 0 14px; border: 0; border-radius: 9px; background: {{ imageBg }}; color: #f4f3f2; font: 600 14px Inter, system-ui, sans-serif; cursor: pointer">Image</button>
+              <button type="button" aria-pressed="{{ isVideo }}" onClick="{{ pickVideo }}" style="min-height: 40px; padding: 0 14px; border: 0; border-radius: 9px; background: {{ videoBg }}; color: #f4f3f2; font: 600 14px Inter, system-ui, sans-serif; cursor: pointer">Video</button>
+            </div>
+            <button type="button" onClick="{{ addPhoto }}" style="min-height: 44px; padding: 0 14px; border: 1px solid #3a3935; border-radius: 12px; background: transparent; color: #f4f3f2; font: 500 14px Inter, system-ui, sans-serif; cursor: pointer">{{ photoLabel }}</button>
+            <button type="button" onClick="{{ nextShape }}" aria-label="Shape, now {{ shape }}. Press to change" style="min-height: 44px; padding: 0 14px; border: 1px solid #3a3935; border-radius: 12px; background: transparent; color: #f4f3f2; font: 500 14px Inter, system-ui, sans-serif; cursor: pointer">{{ shape }}</button>
+            <sc-if value="{{ isVideo }}" hint-placeholder-val="{{ true }}">
+              <button type="button" onClick="{{ nextLength }}" aria-label="Length, now {{ length }} seconds. Press to change" style="min-height: 44px; padding: 0 14px; border: 1px solid #3a3935; border-radius: 12px; background: transparent; color: #f4f3f2; font: 500 14px Inter, system-ui, sans-serif; cursor: pointer">{{ length }}s</button>
+            </sc-if>
+            <button type="button" onClick="{{ send }}" style="margin-left: auto; min-height: 48px; padding: 0 24px; border: 0; border-radius: 12px; background: #fee32d; color: #0a0a0b; font: 700 15px Inter, system-ui, sans-serif; cursor: pointer">Start</button>
+          </div>
+          <sc-if value="{{ reply }}" hint-placeholder-val="{{ false }}">
+            <p role="status" style="margin: 0; padding-top: 14px; border-top: 1px solid #2e2d2a; font-size: 15px; line-height: 1.5; color: #cdc9c0">{{ reply }}</p>
+          </sc-if>
+        </div>
+      </div>
+      <button type="button" onClick="{{ useHero }}" style="min-height: 44px; padding: 12px 18px; border: 1px solid rgb(255 255 255 / 0.35); border-radius: 12px; background: rgb(11 11 11 / 0.72); color: #f4f3f2; font: 600 14px Inter, system-ui, sans-serif; cursor: pointer">City giant. Use this effect</button>
+    </div>
+  </section>
+
+  <section aria-label="New in Phantra" style="box-sizing: border-box; max-width: 1440px; margin: 0 auto; padding: 24px 24px 0">
+    <div style="display: flex; flex-wrap: wrap; gap: 12px">
+      <article style="box-sizing: border-box; flex: 5 1 440px; min-height: 520px; padding: 32px; border-radius: 14px; background: #fee32d; color: #0a0a0b; display: flex; flex-direction: column; justify-content: space-between; gap: 28px">
+        <h2 style="margin: 0; font: 400 clamp(56px, 6.4vw, 92px)/0.95 Anton, Impact, sans-serif; text-transform: uppercase">Eight new models</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 0 28px">
+          <sc-for list="{{ fresh }}" as="m" hint-placeholder-count="8">
+            <a href="{{ m.href }}" style="display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; border-top: 1px solid rgb(10 10 11 / 0.3); color: #0a0a0b; text-decoration: none; font-size: 16px; font-weight: 600"><span>{{ m.name }}</span><span style="font-weight: 500; font-size: 14px">{{ m.kind }}</span></a>
+          </sc-for>
+        </div>
+      </article>
+      <div style="flex: 7 1 560px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px">
+        <sc-for list="{{ clips }}" as="c" hint-placeholder-count="4">
+          <button type="button" class="tile" onClick="{{ c.use }}" onMouseEnter="{{ c.play }}" onMouseLeave="{{ c.stop }}" onFocus="{{ c.play }}" onBlur="{{ c.stop }}" style="position: relative; overflow: hidden; min-height: 254px; padding: 0; border: 0; border-radius: 14px; background: #151514; color: #f4f3f2; text-align: left; cursor: pointer">
+            <video muted="{{ true }}" loop="{{ true }}" playsInline="{{ true }}" preload="none" poster="{{ c.poster }}" src="{{ c.src }}" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: {{ c.focus }}"></video>
+            <span aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(0deg, rgb(11 11 11 / 0.88) 0%, rgb(11 11 11 / 0) 58%)"></span>
+            <span style="position: absolute; left: 18px; right: 18px; bottom: 16px; display: flex; flex-direction: column; gap: 4px">
+              <span style="font: 400 30px/1.05 Anton, Impact, sans-serif; text-transform: uppercase">{{ c.name }}</span>
+              <span style="font: 400 14px/1.4 Inter, system-ui, sans-serif; color: #f4f3f2">{{ c.line }}</span>
+            </span>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+
+  <section style="box-sizing: border-box; max-width: 1440px; margin: 0 auto; padding: 72px 24px 80px">
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px; margin-bottom: 24px">
+      <h2 style="margin: 0; font: 400 44px/1 Anton, Impact, sans-serif; text-transform: uppercase">Start from an idea</h2>
+      <div role="group" aria-label="Kind of idea" style="display: flex; flex-wrap: wrap; gap: 4px">
+        <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4">
+          <button type="button" aria-pressed="{{ t.on }}" onClick="{{ t.pick }}" style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: {{ t.bg }}; color: {{ t.color }}; font: 600 14px Inter, system-ui, sans-serif; cursor: pointer">{{ t.label }}</button>
+        </sc-for>
+      </div>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px">
+      <sc-for list="{{ ideas }}" as="i" hint-placeholder-count="5">
+        <button type="button" class="tile" onClick="{{ i.use }}" style="padding: 0; border: 0; background: transparent; color: #f4f3f2; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 12px">
+          <span style="display: block; overflow: hidden; border-radius: 14px; aspect-ratio: 4 / 5; width: 100%"><img src="{{ i.img }}" alt="{{ i.alt }}" style="display: block; width: 100%; height: 100%; object-fit: cover"></span>
+          <span style="font: 600 16px/1.3 Inter, system-ui, sans-serif">{{ i.title }}</span>
+        </button>
+      </sc-for>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1780}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { mode: 'video', text: '', effect: '', photo: false, shape: 0, len: 1, tab: 'Ads', reply: '' }; }
+  componentDidMount() {
+    this.mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    this.sync = () => document.querySelectorAll('video[data-auto]').forEach((v) => { if (this.mq.matches) v.pause(); else { v.muted = true; const p = v.play(); if (p) p.catch(() => {}); } });
+    this.sync(); this.mq.addEventListener('change', this.sync);
+  }
+  componentWillUnmount() { this.mq.removeEventListener('change', this.sync); }
+  play(e) { if (this.mq && this.mq.matches) return; const v = e.currentTarget.querySelector('video'); if (v) { v.muted = true; const p = v.play(); if (p) p.catch(() => {}); } }
+  stop(e) { const v = e.currentTarget.querySelector('video'); if (v) v.pause(); }
+  fill(next) {
+    this.setState({ reply: '', ...next });
+    const el = document.getElementById('idea');
+    if (el) { el.scrollIntoView({ block: 'center' }); el.focus({ preventScroll: true }); }
+  }
+  renderVals() {
+    const s = this.state, video = s.mode === 'video';
+    const shapes = ['9:16', '16:9', '1:1', '4:5', '2.39:1'], lens = [5, 10, 12, 15, 20];
+    // an idea that names its shape and length sets the two buttons to match
+    const settings = (t) => { const sh = shapes.findIndex((x) => t.includes(x)), sec = t.match(/(\d+)[- ]second/), l = sec ? lens.indexOf(Number(sec[1])) : -1; return { shape: sh < 0 ? s.shape : sh, len: l < 0 ? s.len : l }; };
+    const clip = (name, line, poster, src, focus) => ({ name, line, poster, src, focus: focus || '50% 50%', play: (e) => this.play(e), stop: (e) => this.stop(e), use: () => this.fill({ mode: 'video', effect: name, text: '' }) });
+    const idea = (title, img, alt, text) => ({ title, img, alt, use: () => this.fill({ mode: 'video', effect: '', text, ...settings(text) }) });
+    const sets = {
+      Ads: [
+        idea('Product ad', '@s_product_ad.jpg@', 'Black headphones on a concrete plinth', 'A 15-second product ad: the product on a concrete plinth under studio light, a slow orbit, one headline at the end, 16:9.'),
+        idea('Launch teaser', '@s_launch_teaser.jpg@', 'An earbud case in swirling smoke', 'A 10-second launch teaser: our product rising out of swirling smoke on black, one rim light, a slow push in, the launch date at the end, 4:5.'),
+        idea('Seasonal campaign', '@s_seasonal.jpg@', 'A perfume bottle on autumn leaves', 'A seasonal campaign shot: our product on autumn leaves in warm late-afternoon light, shallow focus, a slow drift, 4:5, 10 seconds.'),
+        idea('Founder story', '@s_founder.jpg@', 'A potter at her wheel', 'A 20-second founder story: the founder at work in their own studio, hands close-up then a wide, warm documentary light, a voiceover line about why they started, 16:9.'),
+        idea('Creator-style ad', '@s_ugc.jpg@', 'A smiling woman holds a bottle to the camera', 'A UGC-style ad: a creator holding our product to camera in warm bathroom light, talking naturally, 9:16, 15 seconds.')
+      ],
+      Social: [
+        idea('Talking-head hook', '@s_hook.jpg@', 'A young man talks to his phone in a ring light', 'A talking-head hook for TikTok: a creator talking straight to their phone in a bright bedroom, an excited first line in the first two seconds, 9:16, 10 seconds.'),
+        idea('Day in the life', '@s_day_in_life.jpg@', 'An iced coffee on a cafe table', 'A day-in-the-life Reel: point-of-view shots of a morning, an iced coffee on a sunny café terrace, quick cuts on the beat, 9:16, 15 seconds.'),
+        idea('Unboxing', '@s_unboxing.jpg@', 'Hands lift a green bottle out of a box', 'An unboxing video from above: hands open a plain kraft box with tissue paper and lift out our product, soft daylight on a wooden desk, 9:16, 12 seconds.'),
+        idea('Gym promo', '@s_gym.jpg@', 'A boxer wraps her hands in a gym', 'A gym promo: a boxer wrapping her hands at dawn in a gritty gym, shafts of light, then a hard first punch on the bag, 9:16, 15 seconds.'),
+        idea('Event recap', '@s_event.jpg@', 'Friends laugh under string lights', 'A 15-second event recap: guests laughing with drinks under string lights in an industrial loft, quick candid cuts, warm bokeh, 9:16.')
+      ],
+      Film: [
+        idea('Trailer', '@s_trailer.jpg@', 'A tiny figure faces a giant monolith in the desert', 'A 20-second trailer: a lone figure in the desert facing a giant monolith at dusk, wide shots, a single title card at the end, 2.39:1.'),
+        idea('Sci-fi short', '@s_scifi.jpg@', 'An astronaut in a neon corridor', 'A sci-fi short: an astronaut walking down a narrow spaceship corridor lit in blue and magenta, haze, slow tracking shot, 2.39:1, 20 seconds.'),
+        idea('Horror teaser', '@s_horror.jpg@', 'A flashlight beam in a dark hallway', 'A horror teaser: a flashlight beam moving down a dark hallway in an old house toward a door left ajar, dust in the light, slow and quiet, 16:9, 15 seconds.'),
+        idea('Period drama', '@s_period.jpg@', 'A woman reads a letter by candlelight', 'A period drama scene: a woman in a nineteenth-century dress reading a letter by candlelight, she looks up at a sound, painterly light, 16:9, 15 seconds.'),
+        idea('Music video', '@s_music_video.jpg@', 'A singer in a red tunnel', 'A music video scene: a singer in a red-lit tunnel with haze, slow push in, cuts on the beat, 16:9, 20 seconds.')
+      ]
+    };
+    const v = 'Video.dc.html', im = 'Image.dc.html';
+    return {
+      text: s.text, effect: s.effect, reply: s.reply,
+      hint: s.effect ? 'Add a photo, or describe who should be in it' : 'Describe it, or talk the idea through',
+      type: (e) => this.setState({ text: e.target.value, reply: '' }),
+      dropEffect: () => this.setState({ effect: '' }),
+      isVideo: video, isImage: !video,
+      videoBg: video ? '#2e2d2a' : 'transparent', imageBg: video ? 'transparent' : '#2e2d2a',
+      pickVideo: () => this.setState({ mode: 'video' }), pickImage: () => this.setState({ mode: 'image', effect: '' }),
+      photoLabel: s.photo ? '1 photo added' : 'Add a photo', addPhoto: () => this.setState({ photo: !s.photo }),
+      shape: shapes[s.shape], nextShape: () => this.setState({ shape: (s.shape + 1) % shapes.length }),
+      length: lens[s.len], nextLength: () => this.setState({ len: (s.len + 1) % lens.length }),
+      send: () => this.setState({ reply: s.text || s.effect ? 'In the studio, Vesper answers here with a plan and its price. Nothing is spent until you approve it.' : 'Type an idea first, or pick one below.' }),
+      useHero: () => this.fill({ mode: 'video', effect: 'City giant', text: '' }),
+      fresh: [['Happy Wan', 'Video', v], ['Nano Banana 3', 'Image', im], ['HappyWan Prime', 'Video', v], ['Seedream 5.5', 'Image', im], ['FLUX 3.1 Video', 'Video', v], ['FLUX 3.1', 'Image', im], ['Ideogram 4.6', 'Image', im], ['FLUX 3.1 Fast', 'Image', im]].map(([name, kind, href]) => ({ name, kind, href })),
+      clips: [
+        clip('Iris dive', 'Dive into an eye, come out in a new world.', '@p_iris_dive.jpg@', '@v_iris_dive.mp4@', '50% 30%'),
+        clip('Time stop', 'They freeze mid-jump. The world keeps moving.', '@p_time_stop.jpg@', '@v_time_stop.mp4@'),
+        clip('Echo crowd', 'Copies of them, all moving in sync.', '@p_echo_crowd.jpg@', '@v_echo_crowd.mp4@'),
+        clip('Product orbit', 'The camera circles your product.', '@p_product_orbit.jpg@', '@v_product_orbit.mp4@')
+      ],
+      tabs: Object.keys(sets).map((label) => ({ label, on: label === s.tab, bg: label === s.tab ? '#f4f3f2' : '#1c1b19', color: label === s.tab ? '#0b0b0b' : '#cdc9c0', pick: () => this.setState({ tab: label }) })),
+      ideas: sets[s.tab]
+    };
+  }
+}
+</script>
+</body>
+</html>
