@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home on a phone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#0b0b0b}
+*{scrollbar-width:none}
+a{color:#f4f3f2}a:hover{color:#fee32d}
+textarea::placeholder{color:#8e8c8a}
+:focus-visible{outline:2px solid #fee32d;outline-offset:2px}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; background: #0b0b0b; color: #f4f3f2; font-family: Inter, system-ui, sans-serif">
+  <div style="position: absolute; inset: 0 0 76px; overflow-y: auto">
+    <section style="position: relative; height: 520px; display: flex; flex-direction: column; justify-content: space-between">
+      <video data-auto="1" muted="{{ true }}" loop="{{ true }}" playsInline="{{ true }}" poster="@p_city_giant.jpg@" src="@v_hero.mp4@" aria-label="A giant walks down a city street" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 80%"></video>
+      <div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(0deg, #0b0b0b 8%, rgb(11 11 11 / 0.1) 62%, rgb(11 11 11 / 0.7) 100%)"></div>
+      <div style="position: relative; padding: 14px 16px"><img src="@logo.svg@" alt="Phantra" style="display: block; height: 24px; width: auto"></div>
+      <div style="position: relative; padding: 0 16px">
+        <h1 style="margin: 0 0 16px; font: 400 60px/0.95 Anton, Impact, sans-serif; text-transform: uppercase">What are we <span style="color: #fee32d">making?</span></h1>
+        <div style="padding: 14px; border-radius: 18px; background: #151514; border: 1px solid #3a3935">
+          <label for="idea" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">Your idea</label>
+          <textarea id="idea" rows="2" value="{{ text }}" onChange="{{ type }}" placeholder="Describe it, or pick an idea below" style="box-sizing: border-box; width: 100%; resize: none; border: 0; background: transparent; color: #f4f3f2; font: 400 16px/1.45 Inter, system-ui, sans-serif"></textarea>
+          <div style="display: flex; gap: 8px; margin-top: 8px">
+            <button type="button" onClick="{{ addPhoto }}" style="flex: 1; min-height: 48px; border: 1px solid #3a3935; border-radius: 12px; background: transparent; color: #f4f3f2; font: 600 15px Inter, system-ui, sans-serif">{{ photoLabel }}</button>
+            <a href="VideoPhone.dc.html" style="flex: 1; display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 12px; background: #fee32d; color: #0a0a0b; font-size: 15px; font-weight: 700; text-decoration: none">Start</a>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section style="padding: 32px 0 24px">
+      <h2 style="margin: 0 16px 14px; font: 400 30px/1 Anton, Impact, sans-serif; text-transform: uppercase">Start from an idea</h2>
+      <div style="display: flex; gap: 10px; overflow-x: auto; padding: 0 16px">
+        <sc-for list="{{ ideas }}" as="i" hint-placeholder-count="4">
+          <button type="button" onClick="{{ i.use }}" style="flex: 0 0 164px; padding: 0; border: 0; background: transparent; color: #f4f3f2; text-align: left; display: flex; flex-direction: column; gap: 8px"><img src="{{ i.img }}" alt="" style="display: block; width: 164px; height: 205px; object-fit: cover; border-radius: 12px"><span style="font: 600 15px/1.3 Inter, system-ui, sans-serif">{{ i.title }}</span></button>
+        </sc-for>
+      </div>
+    </section>
+    <section style="margin: 0 16px 24px; padding: 22px; border-radius: 14px; background: #fee32d; color: #0a0a0b">
+      <h2 style="margin: 0 0 10px; font: 400 44px/0.98 Anton, Impact, sans-serif; text-transform: uppercase">Eight new models</h2>
+      <p style="margin: 0; font-size: 16px; line-height: 1.5; font-weight: 500">Happy Wan, Nano Banana 3, Seedream 5.5, FLUX 3.1 and more.</p>
+      <a href="VideoPhone.dc.html" style="display: inline-flex; align-items: center; min-height: 48px; margin-top: 16px; padding: 0 20px; border-radius: 12px; background: #0a0a0b; color: #f4f3f2; font-size: 15px; font-weight: 600; text-decoration: none">Try one</a>
+    </section>
+  </div>
+  <nav aria-label="Studio" style="position: absolute; left: 0; right: 0; bottom: 0; height: 76px; background: #000000; border-top: 1px solid #262522; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; justify-items: center; font-size: 13px; font-weight: 500; color: #cdc9c0">
+    <span aria-current="page" style="color: #fee32d">Home</span><span>Assets</span>
+    <a href="VideoPhone.dc.html" aria-label="Create" style="display: grid; place-items: center; width: 60px; height: 48px; border-radius: 14px; background: #fee32d"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#0a0a0b" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M11 3v16M3 11h16"></path></svg></a>
+    <span>Effects</span><span>Profile</span>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { text: '', photo: false }; }
+  componentDidMount() { const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches; document.querySelectorAll('video[data-auto]').forEach((v) => { v.muted = true; if (!still) { const p = v.play(); if (p) p.catch(() => {}); } }); }
+  renderVals() {
+    const idea = (title, img, text) => ({ title, img, use: () => { this.setState({ text }); const el = document.getElementById('idea'); if (el) el.scrollIntoView({ block: 'center' }); } });
+    return {
+      text: this.state.text, type: (e) => this.setState({ text: e.target.value }),
+      photoLabel: this.state.photo ? 'Photo added' : 'Add a photo', addPhoto: () => this.setState({ photo: !this.state.photo }),
+      ideas: [
+        idea('Product ad', '@s_product_ad.jpg@', 'A 15-second product ad on a concrete plinth, slow orbit, one headline at the end.'),
+        idea('Talking-head hook', '@s_hook.jpg@', 'A creator talks straight to their phone, an excited first line in the first two seconds.'),
+        idea('Trailer', '@s_trailer.jpg@', 'A lone figure in the desert facing a giant monolith at dusk, one title card at the end.'),
+        idea('Unboxing', '@s_unboxing.jpg@', 'Hands open a plain kraft box from above and lift out our product, soft daylight.')
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

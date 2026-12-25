@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Video</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#0b0b0b}
+a{color:#f4f3f2}a:hover{color:#fee32d}
+textarea::placeholder,input::placeholder{color:#8e8c8a}
+:focus-visible{outline:2px solid #fee32d;outline-offset:2px}
+textarea:focus-visible{outline:1px solid #55534f}
+.row:hover{background:#262522}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #0b0b0b; color: #f4f3f2; font-family: Inter, system-ui, sans-serif">
+  <dc-import name="Header" active="Video" hint-size="100%,65px"></dc-import>
+  <div style="box-sizing: border-box; max-width: 1600px; margin: 0 auto; padding: 24px; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 32px">
+
+    <main style="flex: 999 1 600px; min-width: 0; display: flex; flex-direction: column; gap: 48px">
+      <sc-if value="{{ intro }}" hint-placeholder-val="{{ true }}">
+        <section>
+          <h1 style="margin: 12px 0 28px; font: 400 clamp(44px, 5vw, 68px)/1 Anton, Impact, sans-serif; text-transform: uppercase">Make your first clip</h1>
+          <ol style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px">
+            <li style="display: flex; flex-direction: column; gap: 16px">
+              <img src="@s_dancer.jpg@" alt="A dancer in mid-leap in a car park" style="display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 14px">
+              <div><h2 style="margin: 0 0 4px; font-size: 18px; font-weight: 600">1. Add a photo</h2><p style="margin: 0; font-size: 15px; line-height: 1.5; color: #b3afa6">Or skip it and start from words.</p></div>
+            </li>
+            <li style="display: flex; flex-direction: column; gap: 16px">
+              <div style="box-sizing: border-box; width: 100%; aspect-ratio: 4 / 5; padding: 24px; border-radius: 14px; background: #1c1b19; display: flex; align-items: center"><p style="margin: 0; font-size: clamp(20px, 2vw, 27px); line-height: 1.35; font-weight: 500">He hangs in the air mid-leap while the camera sweeps around him. Dust drifts in the light.</p></div>
+              <div><h2 style="margin: 0 0 4px; font-size: 18px; font-weight: 600">2. Say what happens</h2><p style="margin: 0; font-size: 15px; line-height: 1.5; color: #b3afa6">Who moves, how the camera moves, the light.</p></div>
+            </li>
+            <li style="display: flex; flex-direction: column; gap: 16px">
+              <video data-auto="1" muted="{{ true }}" loop="{{ true }}" playsInline="{{ true }}" poster="@p_bullet_time.jpg@" src="@v_bullet_time.mp4@" aria-label="The same dancer frozen in the air as the camera circles" style="display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 14px"></video>
+              <div><h2 style="margin: 0 0 4px; font-size: 18px; font-weight: 600">3. Generate</h2><p style="margin: 0; font-size: 15px; line-height: 1.5; color: #b3afa6">The price is on the button before you press it.</p></div>
+            </li>
+          </ol>
+        </section>
+      </sc-if>
+      <sc-if value="{{ result }}" hint-placeholder-val="{{ false }}">
+        <section id="result">
+          <div style="display: flex; justify-content: center; border-radius: 14px; overflow: hidden; background: #151514"><video autoPlay="{{ true }}" muted="{{ true }}" loop="{{ true }}" playsInline="{{ true }}" controls="{{ true }}" poster="{{ resultPoster }}" src="{{ resultSrc }}" aria-label="Example finished clip" style="display: block; max-width: 100%; height: min(62vh, 620px); object-fit: contain"></video></div>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-top: 16px">
+            <p role="status" style="margin: 0; font-size: 15px; line-height: 1.5; color: #b3afa6">Example result. This is a mockup, so nothing was rendered or charged.</p>
+            <button type="button" onClick="{{ again }}" style="min-height: 44px; padding: 0 18px; border: 1px solid #3a3935; border-radius: 12px; background: transparent; color: #f4f3f2; font: 600 14px Inter, system-ui, sans-serif; cursor: pointer">Back to the start</button>
+          </div>
+        </section>
+      </sc-if>
+
+      <section>
+        <h2 style="margin: 0 0 20px; font: 400 34px/1 Anton, Impact, sans-serif; text-transform: uppercase">Or start from one of these</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 24px 12px">
+          <sc-for list="{{ samples }}" as="c" hint-placeholder-count="4">
+            <button type="button" onClick="{{ c.use }}" onMouseEnter="{{ c.play }}" onMouseLeave="{{ c.stop }}" onFocus="{{ c.play }}" onBlur="{{ c.stop }}" style="padding: 0; border: 0; background: transparent; color: #f4f3f2; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 10px">
+              <video muted="{{ true }}" loop="{{ true }}" playsInline="{{ true }}" preload="none" poster="{{ c.poster }}" src="{{ c.src }}" aria-hidden="true" style="display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 14px"></video>
+              <span style="font: 400 15px/1.45 Inter, system-ui, sans-serif">{{ c.short }}</span>
+              <span style="font: 600 14px/1.4 Inter, system-ui, sans-serif; color: #fee32d">Use this prompt</span>
+            </button>
+          </sc-for>
+        </div>
+      </section>
+    </main>
+
+    <aside aria-label="Clip settings" style="box-sizing: border-box; flex: 1 1 380px; position: relative; border-radius: 20px; background: #000000; border: 1px solid #2e2d2a; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+      <nav aria-label="Image or video" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 14px; background: #151514">
+        <a href="Image.dc.html" style="display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 10px; font-size: 15px; font-weight: 600; text-decoration: none; color: #cdc9c0">Image</a>
+        <span aria-current="page" style="display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 10px; font-size: 15px; font-weight: 600; background: #2e2d2a">Video</span>
+      </nav>
+
+      <button type="button" aria-expanded="{{ open }}" onClick="{{ toggle }}" style="display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 10px 14px; border: 1px solid #2e2d2a; border-radius: 14px; background: #151514; color: #f4f3f2; text-align: left; cursor: pointer">
+        <img src="{{ model.logo }}" alt="" style="width: 26px; height: 26px">
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font: 600 16px/1.3 Inter, system-ui, sans-serif">{{ model.name }}</span><span style="font: 400 13px/1.4 Inter, system-ui, sans-serif; color: #b3afa6">{{ model.line }}</span></span>
+        <span style="font: 600 14px Inter, system-ui, sans-serif; color: #fee32d">{{ toggleWord }}</span>
+      </button>
+
+      <sc-if value="{{ open }}" hint-placeholder-val="{{ false }}">
+        <div style="border: 1px solid #3a3935; border-radius: 14px; background: #1c1b19; overflow: hidden">
+          <label for="find" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">Search models</label>
+          <input id="find" type="search" value="{{ query }}" onChange="{{ search }}" placeholder="Search models" style="box-sizing: border-box; width: 100%; min-height: 48px; padding: 0 16px; border: 0; border-bottom: 1px solid #3a3935; outline-offset: -2px; background: transparent; color: #f4f3f2; font: 400 16px Inter, system-ui, sans-serif">
+          <div style="max-height: 420px; overflow-y: auto">
+            <sc-for list="{{ models }}" as="m" hint-placeholder-count="6">
+              <button type="button" class="row" onClick="{{ m.pick }}" style="box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 10px 16px; border: 0; background: {{ m.bg }}; color: #f4f3f2; text-align: left; cursor: pointer">
+                <img src="{{ m.logo }}" alt="" style="width: 22px; height: 22px">
+                <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+                  <span style="font: 600 15px/1.3 Inter, system-ui, sans-serif">{{ m.name }}<sc-if value="{{ m.tag }}" hint-placeholder-val="{{ false }}"><span style="margin-left: 8px; font-size: 12px; font-weight: 600; color: #fee32d">{{ m.tag }}</span></sc-if></span>
+                  <span style="font: 400 13px/1.4 Inter, system-ui, sans-serif; color: #b3afa6">{{ m.line }}</span>
+                </span>
+                <span style="font: 600 13px Inter, system-ui, sans-serif; white-space: nowrap; font-variant-numeric: tabular-nums">{{ m.price }}</span>
+              </button>
+            </sc-for>
+            <sc-if value="{{ none }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 20px 16px; font-size: 15px; color: #b3afa6">No model by that name.</p></sc-if>
+          </div>
+        </div>
+      </sc-if>
+
+      <button type="button" onClick="{{ addPhoto }}" style="min-height: 72px; padding: 10px 14px; border: 1px dashed #55534f; border-radius: 14px; background: transparent; color: #f4f3f2; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 14px">
+        <sc-if value="{{ photo }}" hint-placeholder-val="{{ false }}"><img src="@s_dancer.jpg@" alt="Your photo" style="width: 52px; height: 52px; border-radius: 10px; object-fit: cover"></sc-if>
+        <span style="display: flex; flex-direction: column; gap: 2px"><span style="font: 600 15px/1.3 Inter, system-ui, sans-serif">{{ photoTitle }}</span><span style="font: 400 13px/1.4 Inter, system-ui, sans-serif; color: #b3afa6">{{ photoLine }}</span></span>
+      </button>
+
+      <div style="padding: 14px; border: 1px solid #2e2d2a; border-radius: 14px; background: #151514">
+        <label for="prompt" style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 600">What happens?</label>
+        <textarea id="prompt" rows="5" value="{{ text }}" onChange="{{ type }}" placeholder="What moves, how the camera moves, the light, the sound" style="box-sizing: border-box; width: 100%; resize: vertical; border: 0; outline-offset: 6px; background: transparent; color: #f4f3f2; font: 400 16px/1.5 Inter, system-ui, sans-serif"></textarea>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{ settings }}" as="o" hint-placeholder-count="3">
+          <button type="button" onClick="{{ o.next }}" aria-label="{{ o.aria }}" style="min-height: 60px; padding: 8px 12px; border: 1px solid #2e2d2a; border-radius: 14px; background: #151514; color: #f4f3f2; text-align: left; cursor: pointer; display: flex; flex-direction: column; justify-content: center; gap: 2px"><span style="font: 400 13px/1.3 Inter, system-ui, sans-serif; color: #b3afa6">{{ o.label }}</span><span style="font: 600 15px/1.3 Inter, system-ui, sans-serif">{{ o.value }}</span></button>
+        </sc-for>
+      </div>
+      <button type="button" aria-expanded="{{ more }}" onClick="{{ toggleMore }}" style="align-self: flex-start; min-height: 44px; padding: 0 8px; border: 0; background: transparent; color: #cdc9c0; font: 500 14px Inter, system-ui, sans-serif; cursor: pointer">{{ moreWord }}</button>
+      <sc-if value="{{ more }}" hint-placeholder-val="{{ false }}">
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+          <sc-for list="{{ extras }}" as="o" hint-placeholder-count="2">
+            <button type="button" onClick="{{ o.next }}" aria-label="{{ o.aria }}" style="min-height: 60px; padding: 8px 12px; border: 1px solid #2e2d2a; border-radius: 14px; background: #151514; color: #f4f3f2; text-align: left; cursor: pointer; display: flex; flex-direction: column; justify-content: center; gap: 2px"><span style="font: 400 13px/1.3 Inter, system-ui, sans-serif; color: #b3afa6">{{ o.label }}</span><span style="font: 600 15px/1.3 Inter, system-ui, sans-serif">{{ o.value }}</span></button>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <div style="position: sticky; bottom: 0; margin: 0 -14px -14px; padding: 14px; border-radius: 0 0 20px 20px; background: #000000; border-top: 1px solid #2e2d2a">
+        <button type="button" onClick="{{ generate }}" style="width: 100%; min-height: 56px; border: 0; border-radius: 14px; background: #fee32d; color: #0a0a0b; font: 700 17px Inter, system-ui, sans-serif; cursor: pointer">{{ button }}</button>
+        <p style="margin: 10px 0 0; text-align: center; font-size: 14px; line-height: 1.4; color: #b3afa6">{{ afford }}</p>
+      </div>
+    </aside>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { id: 'grok', open: false, query: '', photo: false, text: '', len: 0, shape: 0, sound: true, more: false, move: 0, lens: 0, busy: false, done: false, used: 0, nudge: false }; }
+  componentDidMount() {
+    this.mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    this.sync = () => document.querySelectorAll('video[data-auto]').forEach((v) => { if (this.mq.matches) v.pause(); else { v.muted = true; const p = v.play(); if (p) p.catch(() => {}); } });
+    this.sync(); this.mq.addEventListener('change', this.sync);
+  }
+  componentDidUpdate(_, was) { if (was && was.done && !this.state.done) this.sync(); }
+  componentWillUnmount() { clearTimeout(this.t); this.mq.removeEventListener('change', this.sync); }
+  play(e) { if (this.mq && this.mq.matches) return; const v = e.currentTarget.querySelector('video'); if (v) { v.muted = true; const p = v.play(); if (p) p.catch(() => {}); } }
+  stop(e) { const v = e.currentTarget.querySelector('video'); if (v) v.pause(); }
+  renderVals() {
+    const s = this.state;
+    // credits come from the studio's own price table on 24 December 2026 (720p, or 1080p where that is the model's lowest)
+    const all = [
+      ['grok', 'Grok Imagine 1.5 Lite', 'Quick and cheap, with sound. A good first pick.', '@l_grok.svg@', { 5: 26, 10: 52 }, 'Lowest price'],
+      ['happy', 'Happy Wan', 'With sound, up to 30 seconds and 1080p.', '@l_alibaba.svg@', { 5: 75, 10: 150 }, 'New'],
+      ['prime', 'HappyWan Prime', "Happy Wan's top tier, with sound.", '@l_alibaba.svg@', { 5: 105, 10: 210 }, 'New'],
+      ['fluxv', 'FLUX 3.1 Video', 'With sound, up to 20 seconds and 4K.', '@l_flux.svg@', { 5: 90, 10: 180 }, 'New'],
+      ['seed25', 'Seedance 2.5', 'With sound, up to 30 seconds and 1080p.', '@l_bytedance.svg@', { 5: 162, 10: 324 }],
+      ['kling4', 'Kling 4.0', 'Strong on people. Single takes up to 30 seconds.', '@l_kling.svg@', { 5: 118, 10: 236 }],
+      ['kling3', 'Kling 3 Turbo Pro', 'Cinematic motion, strong on people.', '@l_kling.svg@', { 5: 105, 10: 210 }],
+      ['veof', 'Veo 3.1 Fast', "Veo's quick tier, with sound.", '@l_google.svg@', { 6: 135, 8: 180 }],
+      ['veo', 'Veo 3.1', "Google's top model, with sound.", '@l_google.svg@', { 6: 276, 8: 368 }],
+      ['ltxf', 'LTX 2.5 Fast', 'With sound, up to 20 seconds, 720p to 4K.', '@l_lightricks.svg@', { 6: 108, 10: 180 }],
+      ['ltxp', 'LTX 2.5 Pro', 'LTX 2.5 at full quality, with sound.', '@l_lightricks.svg@', { 6: 144, 10: 240 }],
+      ['ltx23', 'LTX 2.3', 'Fast and cheap, 1080p and up.', '@l_lightricks.svg@', { 6: 96, 10: 160 }],
+      ['wan3', 'Wan 3.0', 'Open-weight realism up to 1080p.', '@l_alibaba.svg@', { 5: 75, 10: 150 }],
+      ['grokf', 'Grok Imagine 1.5', 'With sound, 1 to 15 seconds.', '@l_grok.svg@', { 5: 115, 10: 230 }],
+      ['seed2f', 'Seedance 2.0 Fast', "ByteDance's quick tier, up to 720p.", '@l_bytedance.svg@', { 5: 170, 10: 339 }],
+      ['seed2', 'Seedance 2.0', 'Full quality, up to 1080p.', '@l_bytedance.svg@', { 5: 213, 10: 425 }]
+    ].map(([id, name, line, logo, price, tag]) => ({ id, name, line, logo, cost: price, tag }));
+    const model = all.find((m) => m.id === s.id);
+    const lens = Object.keys(model.cost).map(Number), len = lens[s.len % lens.length], cost = model.cost[len];
+    const shapes = ['9:16', '16:9', '1:1'], moves = ['None', 'Push in', 'Pull out', 'Orbit', 'Crane up'], glass = ['None', 'Wide', '35mm', '85mm'];
+    const q = s.query.trim().toLowerCase();
+    const models = all.filter((m) => !q || m.name.toLowerCase().includes(q)).map((m) => { const first = Number(Object.keys(m.cost)[0]); return { ...m, price: m.cost[first] + ' for ' + first + 's', bg: m.id === s.id ? '#2e2d2a' : 'transparent', pick: () => this.setState({ id: m.id, open: false, query: '', len: 0 }) }; });
+    const opt = (label, value, next) => ({ label, value, next, aria: label + ', now ' + value + '. Press to change' });
+    const S = [
+      ['Meltdown', 'An astronaut in a neon ship corridor melts into a glossy puddle, suit and all. Haze, low hum.', '@p_meltdown.jpg@', '@v_meltdown.mp4@'],
+      ['Product orbit', 'The camera circles black headphones on a concrete plinth. One hard studio light, quiet room.', '@p_product_orbit.jpg@', '@v_product_orbit.mp4@'],
+      ['Iris dive', 'A red-haired woman in a diner at night. The camera dives into her eye and comes out somewhere new.', '@p_iris_dive.jpg@', '@v_iris_dive.mp4@'],
+      ['Echo crowd', 'A man in a hood on a rooftop at sunrise. Copies of him fill the roof, all moving in step.', '@p_echo_crowd.jpg@', '@v_echo_crowd.mp4@']
+    ];
+    const pick = S[s.used];
+    const n = Math.floor(100 / cost);
+    return {
+      open: s.open, query: s.query, model, models, none: models.length === 0, toggleWord: s.open ? 'Close' : 'Change',
+      toggle: () => this.setState({ open: !s.open, query: '' }), search: (e) => this.setState({ query: e.target.value }),
+      photo: s.photo, addPhoto: () => this.setState({ photo: !s.photo }), photoTitle: s.photo ? 'Photo added' : 'Add a photo', photoLine: s.photo ? 'The clip starts from it. Press to remove.' : 'Optional. The clip will start from it.',
+      text: s.text, type: (e) => this.setState({ text: e.target.value, nudge: false }),
+      settings: [opt('Length', len + 's', () => this.setState({ len: s.len + 1 })), opt('Shape', shapes[s.shape], () => this.setState({ shape: (s.shape + 1) % 3 })), opt('Sound', s.sound ? 'On' : 'Off', () => this.setState({ sound: !s.sound }))],
+      more: s.more, moreWord: s.more ? 'Fewer settings' : 'Camera and lens', toggleMore: () => this.setState({ more: !s.more }),
+      extras: [opt('Camera move', moves[s.move], () => this.setState({ move: (s.move + 1) % moves.length })), opt('Lens', glass[s.lens], () => this.setState({ lens: (s.lens + 1) % glass.length }))],
+      samples: S.map(([name, full, poster, src], i) => ({ name, short: full, poster, src, play: (e) => this.play(e), stop: (e) => this.stop(e), use: () => { this.setState({ text: full, used: i, nudge: false }); const el = document.getElementById('prompt'); if (el) { el.scrollIntoView({ block: 'center' }); el.focus({ preventScroll: true }); } } })),
+      button: s.busy ? 'Making your clip' : 'Generate for ' + cost + ' credits',
+      afford: s.nudge ? 'Say what happens first, or use a prompt from the page.' : n > 1 ? 'Your 100 credits cover ' + n + ' of these.' : n === 1 ? 'Your 100 credits cover one of these.' : 'You need ' + (cost - 100) + ' more credits for this one.',
+      generate: () => {
+        if (s.busy) return;
+        if (!s.text.trim()) { this.setState({ nudge: true }); return; }
+        if (cost > 100) return;
+        this.setState({ busy: true });
+        this.t = setTimeout(() => { this.setState({ busy: false, done: true }); window.scrollTo(0, 0); }, 1400);
+      },
+      intro: !s.done, result: s.done, resultPoster: pick[2], resultSrc: pick[3], again: () => this.setState({ done: false })
+    };
+  }
+}
+</script>
+</body>
+</html>

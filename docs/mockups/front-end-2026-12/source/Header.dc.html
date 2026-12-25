@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Studio header</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<header style="position: relative; z-index: 20; box-sizing: border-box; min-height: 64px; padding: 10px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; background: #0b0b0b; border-bottom: 1px solid #262522; font-family: Inter, system-ui, sans-serif; color: #f4f3f2">
+  <a href="Main.dc.html" aria-label="Phantra home" style="display: flex; align-items: center; height: 44px"><img src="@logo.svg@" alt="Phantra" style="display: block; height: 25px; width: auto"></a>
+  <nav aria-label="Studio" style="order: {{ navOrder }}; display: flex; align-items: center; gap: 2px; flex: 1 1 {{ navBasis }}; min-width: 0; overflow-x: auto; scrollbar-width: none">
+    <sc-for list="{{ links }}" as="l" hint-placeholder-count="5">
+      <sc-if value="{{ l.href }}" hint-placeholder-val="{{ true }}">
+        <a href="{{ l.href }}" aria-current="{{ l.current }}" style="flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 10px; font-size: 14px; font-weight: 500; text-decoration: none; color: {{ l.color }}">{{ l.label }}</a>
+      </sc-if>
+      <sc-if value="{{ l.soon }}" hint-placeholder-val="{{ false }}">
+        <button type="button" onClick="{{ l.tap }}" style="flex: none; white-space: nowrap; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; font: 500 14px Inter, system-ui, sans-serif; color: #cdc9c0; cursor: pointer">{{ l.label }}</button>
+      </sc-if>
+    </sc-for>
+  </nav>
+  <div style="order: 2; margin-left: auto; display: flex; align-items: center; gap: 10px">
+    <span style="display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #2e2d2a; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; color: #f4f3f2">100 credits</span>
+    <button type="button" aria-label="Your account" onClick="{{ account }}" style="width: 44px; height: 44px; padding: 0; border: 0; border-radius: 999px; background: #262522; color: #f4f3f2; font: 600 14px Inter, system-ui, sans-serif; cursor: pointer">M</button>
+  </div>
+  <sc-if value="{{ note }}" hint-placeholder-val="{{ false }}">
+    <p role="status" style="position: absolute; right: 24px; top: 72px; margin: 0; padding: 12px 16px; border-radius: 12px; background: #f4f3f2; color: #0b0b0b; font-size: 14px; font-weight: 500">{{ note }}</p>
+  </sc-if>
+</header>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["Create","Image","Video"],"default":"Create"},"$preview":{"width":1440,"height":65}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { note: '', narrow: false }; }
+  componentDidMount() { this.mq = window.matchMedia('(max-width: 900px)'); this.fit = () => this.setState({ narrow: this.mq.matches }); this.fit(); this.mq.addEventListener('change', this.fit); }
+  componentWillUnmount() { clearTimeout(this.t); if (this.mq) this.mq.removeEventListener('change', this.fit); }
+  say(label) {
+    this.setState({ note: label + ' stays as it is today, so it is not in this mockup.' });
+    clearTimeout(this.t);
+    this.t = setTimeout(() => this.setState({ note: '' }), 2600);
+  }
+  renderVals() {
+    const active = this.props.active ?? 'Create';
+    const go = { Create: 'Main.dc.html', Image: 'Image.dc.html', Video: 'Video.dc.html' };
+    const links = ['Projects', 'Create', 'Effects', 'Image', 'Video', 'Elements', 'Brand', 'Plugins', 'Ad Studio', 'Calendar'].map((label) => ({
+      label, href: go[label], soon: !go[label],
+      current: label === active ? 'page' : undefined,
+      color: label === active ? '#fee32d' : '#cdc9c0',
+      tap: () => this.say(label)
+    }));
+    return { links, navOrder: this.state.narrow ? 3 : 1, navBasis: this.state.narrow ? '100%' : '320px', note: this.state.note, account: () => this.say('The account menu') };
+  }
+}
+</script>
+</body>
+</html>

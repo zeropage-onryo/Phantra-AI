@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Image</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#0b0b0b}
+a{color:#f4f3f2}a:hover{color:#fee32d}
+textarea::placeholder,input::placeholder{color:#8e8c8a}
+:focus-visible{outline:2px solid #fee32d;outline-offset:2px}
+textarea:focus-visible{outline:1px solid #55534f}
+.row:hover{background:#262522}
+.pic .cap{opacity:0;transition:opacity .18s}
+.pic:hover .cap,.pic:focus-visible .cap{opacity:1}
+@media (hover:none){.pic .cap{opacity:1}}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #0b0b0b; color: #f4f3f2; font-family: Inter, system-ui, sans-serif">
+  <dc-import name="Header" active="Image" hint-size="100%,65px"></dc-import>
+  <div style="box-sizing: border-box; max-width: 1600px; margin: 0 auto; padding: 24px; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 32px">
+
+    <main style="flex: 999 1 600px; min-width: 0">
+      <sc-if value="{{ intro }}" hint-placeholder-val="{{ true }}">
+        <h1 style="margin: 12px 0 8px; font: 400 clamp(44px, 5vw, 68px)/1 Anton, Impact, sans-serif; text-transform: uppercase">Pick a picture. Make it yours.</h1>
+        <p style="margin: 0 0 28px; font-size: 17px; line-height: 1.5; color: #b3afa6">Each one fills in its prompt. Change the words, or write your own.</p>
+        <div style="columns: 3 220px; column-gap: 12px">
+          <sc-for list="{{ pics }}" as="p" hint-placeholder-count="9">
+            <button type="button" class="pic" onClick="{{ p.use }}" aria-label="{{ p.aria }}" style="position: relative; display: block; width: 100%; margin: 0 0 12px; padding: 0; border: 0; border-radius: 14px; overflow: hidden; background: #151514; color: #f4f3f2; cursor: pointer; break-inside: avoid">
+              <img src="{{ p.img }}" alt="{{ p.alt }}" style="display: block; width: 100%; aspect-ratio: {{ p.ratio }}; object-fit: cover">
+              <span class="cap" style="position: absolute; left: 10px; bottom: 10px; padding: 10px 14px; border-radius: 10px; background: #fee32d; color: #0a0a0b; font: 600 14px/1.2 Inter, system-ui, sans-serif">Use this prompt</span>
+            </button>
+          </sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{ result }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; justify-content: center; border-radius: 14px; overflow: hidden; background: #151514"><img src="{{ made.img }}" alt="Example finished picture" style="display: block; max-width: 100%; height: min(70vh, 700px); object-fit: contain"></div>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px">
+          <p role="status" style="flex: 1 1 300px; margin: 0; font-size: 15px; line-height: 1.5; color: #b3afa6">Example result. This is a mockup, so nothing was drawn or charged.</p>
+          <button type="button" onClick="{{ again }}" style="min-height: 44px; padding: 0 18px; border: 1px solid #3a3935; border-radius: 12px; background: transparent; color: #f4f3f2; font: 600 14px Inter, system-ui, sans-serif; cursor: pointer">Back to the pictures</button>
+          <a href="Video.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 12px; background: #f4f3f2; color: #0b0b0b; font-size: 14px; font-weight: 600; text-decoration: none">Turn it into a clip</a>
+        </div>
+      </sc-if>
+    </main>
+
+    <aside aria-label="Picture settings" style="box-sizing: border-box; flex: 1 1 380px; border-radius: 20px; background: #000000; border: 1px solid #2e2d2a; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+      <nav aria-label="Image or video" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 14px; background: #151514">
+        <span aria-current="page" style="display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 10px; font-size: 15px; font-weight: 600; background: #2e2d2a">Image</span>
+        <a href="Video.dc.html" style="display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 10px; font-size: 15px; font-weight: 600; text-decoration: none; color: #cdc9c0">Video</a>
+      </nav>
+      <button type="button" aria-expanded="{{ open }}" onClick="{{ toggle }}" style="display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 10px 14px; border: 1px solid #2e2d2a; border-radius: 14px; background: #151514; color: #f4f3f2; text-align: left; cursor: pointer">
+        <img src="{{ model.logo }}" alt="" style="width: 26px; height: 26px">
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font: 600 16px/1.3 Inter, system-ui, sans-serif">{{ model.name }}</span><span style="font: 400 13px/1.4 Inter, system-ui, sans-serif; color: #b3afa6">{{ model.line }}</span></span>
+        <span style="font: 600 14px Inter, system-ui, sans-serif; color: #fee32d">{{ toggleWord }}</span>
+      </button>
+      <sc-if value="{{ open }}" hint-placeholder-val="{{ false }}">
+        <div style="border: 1px solid #3a3935; border-radius: 14px; background: #1c1b19; overflow: hidden">
+          <label for="find" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">Search models</label>
+          <input id="find" type="search" value="{{ query }}" onChange="{{ search }}" placeholder="Search models" style="box-sizing: border-box; width: 100%; min-height: 48px; padding: 0 16px; border: 0; border-bottom: 1px solid #3a3935; outline-offset: -2px; background: transparent; color: #f4f3f2; font: 400 16px Inter, system-ui, sans-serif">
+          <div style="max-height: 420px; overflow-y: auto">
+            <sc-for list="{{ models }}" as="m" hint-placeholder-count="6">
+              <button type="button" class="row" onClick="{{ m.pick }}" style="box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 10px 16px; border: 0; background: {{ m.bg }}; color: #f4f3f2; text-align: left; cursor: pointer">
+                <img src="{{ m.logo }}" alt="" style="width: 22px; height: 22px">
+                <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+                  <span style="font: 600 15px/1.3 Inter, system-ui, sans-serif">{{ m.name }}<sc-if value="{{ m.tag }}" hint-placeholder-val="{{ false }}"><span style="margin-left: 8px; font-size: 12px; font-weight: 600; color: #fee32d">{{ m.tag }}</span></sc-if></span>
+                  <span style="font: 400 13px/1.4 Inter, system-ui, sans-serif; color: #b3afa6">{{ m.line }}</span>
+                </span>
+                <span style="font: 600 13px Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums">{{ m.cost }}</span>
+              </button>
+            </sc-for>
+            <sc-if value="{{ none }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 20px 16px; font-size: 15px; color: #b3afa6">No model by that name.</p></sc-if>
+          </div>
+        </div>
+      </sc-if>
+      <div style="padding: 14px; border: 1px solid #2e2d2a; border-radius: 14px; background: #151514">
+        <label for="prompt" style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 600">What should it show?</label>
+        <textarea id="prompt" rows="6" value="{{ text }}" onChange="{{ type }}" placeholder="The subject, the light, the look" style="box-sizing: border-box; width: 100%; resize: vertical; border: 0; outline-offset: 6px; background: transparent; color: #f4f3f2; font: 400 16px/1.5 Inter, system-ui, sans-serif"></textarea>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{ settings }}" as="o" hint-placeholder-count="2">
+          <button type="button" onClick="{{ o.next }}" aria-label="{{ o.aria }}" style="min-height: 60px; padding: 8px 12px; border: 1px solid #2e2d2a; border-radius: 14px; background: #151514; color: #f4f3f2; text-align: left; cursor: pointer; display: flex; flex-direction: column; justify-content: center; gap: 2px"><span style="font: 400 13px/1.3 Inter, system-ui, sans-serif; color: #b3afa6">{{ o.label }}</span><span style="font: 600 15px/1.3 Inter, system-ui, sans-serif">{{ o.value }}</span></button>
+        </sc-for>
+      </div>
+      <div style="position: sticky; bottom: 0; margin: 0 -14px -14px; padding: 14px; border-radius: 0 0 20px 20px; background: #000000; border-top: 1px solid #2e2d2a">
+        <button type="button" onClick="{{ generate }}" style="width: 100%; min-height: 56px; border: 0; border-radius: 14px; background: #fee32d; color: #0a0a0b; font: 700 17px Inter, system-ui, sans-serif; cursor: pointer">{{ button }}</button>
+        <p style="margin: 10px 0 0; text-align: center; font-size: 14px; line-height: 1.4; color: #b3afa6">{{ afford }}</p>
+      </div>
+    </aside>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1400}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { id: 'nb3', open: false, query: '', text: '', shape: 0, refs: 0, busy: false, done: false, used: 0, nudge: false }; }
+  componentWillUnmount() { clearTimeout(this.t); }
+  renderVals() {
+    const s = this.state;
+    // credits come from the studio's own price table on 24 December 2026
+    const all = [
+      ['nb3', 'Nano Banana 3', 'Precise edits and readable text, up to 14 photos.', '@l_nanobanana.svg@', 12, 'New'],
+      ['seed55', 'Seedream 5.5', 'Photographic, about 4 megapixels, up to 10 photos.', '@l_bytedance.svg@', 13, 'New'],
+      ['flux31', 'FLUX 3.1', 'Detailed, lifelike textures, up to 10 photos.', '@l_flux.svg@', 10, 'New'],
+      ['flux31f', 'FLUX 3.1 Fast', "FLUX 3.1's quick tier, up to 10 photos.", '@l_flux.svg@', 10, 'New'],
+      ['ideo46', 'Ideogram 4.6', 'Posters and lettering. Words only, no photos.', '@l_ideogram.svg@', 15, 'New'],
+      ['gptf', 'GPT Image 2.5 Flare', 'Text, layouts and edits, up to 16 photos.', '@l_openai.svg@', 15],
+      ['gpts', 'GPT Image 2.5 Sunburst', 'Fine detail, keeps a face across edits.', '@l_openai.svg@', 15],
+      ['nbp', 'Nano Banana Pro', 'Strong on photos and text.', '@l_nanobanana.svg@', 36],
+      ['flux2', 'FLUX.2 Pro', 'Up to 8 photos.', '@l_flux.svg@', 10]
+    ].map(([id, name, line, logo, cost, tag]) => ({ id, name, line, logo, cost, tag }));
+    const model = all.find((m) => m.id === s.id), cost = model.cost;
+    const q = s.query.trim().toLowerCase();
+    const models = all.filter((m) => !q || m.name.toLowerCase().includes(q)).map((m) => ({ ...m, bg: m.id === s.id ? '#2e2d2a' : 'transparent', pick: () => this.setState({ id: m.id, open: false, query: '', refs: 0 }) }));
+    const P = [
+      ['@s_launch_teaser.jpg@', '4 / 5', 'An earbud case in smoke', 'A matte black earbud case rising out of swirling smoke on black, one hard rim light from the left.'],
+      ['@s_trailer.jpg@', '1 / 1', 'A tiny figure faces a giant monolith', 'A tiny figure facing a giant dark monolith in the desert at dusk, violet sky, wide lens.'],
+      ['@s_menu_promo.jpg@', '4 / 5', 'A bowl of ramen', 'Overhead photo of steaming ramen on dark wood, soft egg, spring onion, window light.'],
+      ['@s_music_video.jpg@', '1 / 1', 'A singer in a red tunnel', 'A singer in silhouette in a concrete tunnel, deep red light, thick haze.'],
+      ['@s_ab_variants.jpg@', '4 / 5', 'Three cans in blue, green and pink', 'Three plain drink cans side by side in blue, lime and magenta, grey studio background, soft shadow.'],
+      ['@s_founder.jpg@', '1 / 1', 'A potter at her wheel', 'A potter at her wheel in a sunlit workshop, shelves of clay pots behind her, documentary photo.'],
+      ['@s_seasonal.jpg@', '1 / 1', 'A perfume bottle on autumn leaves', 'A glass perfume bottle on autumn leaves, low warm sun, shallow focus.'],
+      ['@s_scifi.jpg@', '4 / 5', 'An astronaut in a neon corridor', 'An astronaut in a narrow ship corridor, blue and magenta light, haze, centred.'],
+      ['@s_real_estate.jpg@', '1 / 1', 'A bright living room', 'A bright modern living room with floor-to-ceiling windows, afternoon sun, wide lens.']
+    ];
+    const shapes = ['4:5', '9:16', '1:1', '16:9'], wordsOnly = s.id === 'ideo46';
+    const opt = (label, value, next) => ({ label, value, next, aria: label + ', now ' + value + '. Press to change' });
+    return {
+      open: s.open, query: s.query, model, models, none: models.length === 0, toggleWord: s.open ? 'Close' : 'Change',
+      toggle: () => this.setState({ open: !s.open, query: '' }), search: (e) => this.setState({ query: e.target.value }),
+      text: s.text, type: (e) => this.setState({ text: e.target.value, nudge: false }),
+      settings: [opt('Shape', shapes[s.shape], () => this.setState({ shape: (s.shape + 1) % 4 })), opt('Your photos', wordsOnly ? 'Not on this model' : s.refs ? s.refs + ' added' : 'Add', () => { if (!wordsOnly) this.setState({ refs: (s.refs + 1) % 4 }); })],
+      pics: P.map(([img, ratio, alt, text], i) => ({ img, ratio, alt, aria: 'Use this prompt: ' + alt, use: () => { this.setState({ text, used: i, nudge: false }); const el = document.getElementById('prompt'); if (el) { el.scrollIntoView({ block: 'center' }); el.focus({ preventScroll: true }); } } })),
+      button: s.busy ? 'Drawing it' : 'Generate for ' + cost + ' credits',
+      afford: s.nudge ? 'Say what it should show first, or pick a picture.' : 'Your 100 credits cover ' + Math.floor(100 / cost) + ' of these.',
+      generate: () => {
+        if (s.busy) return;
+        if (!s.text.trim()) { this.setState({ nudge: true }); return; }
+        this.setState({ busy: true });
+        this.t = setTimeout(() => { this.setState({ busy: false, done: true }); window.scrollTo(0, 0); }, 1200);
+      },
+      intro: !s.done, result: s.done, made: { img: P[s.used][0] }, again: () => this.setState({ done: false })
+    };
+  }
+}
+</script>
+</body>
+</html>

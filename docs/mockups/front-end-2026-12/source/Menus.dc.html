@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Top menu, two versions</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#0b0b0b}
+a{color:#f4f3f2}a:hover{color:#fee32d}
+.nav{flex:1 1 320px;min-width:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}.nav>*{flex:none;white-space:nowrap}
+@media (max-width:900px){.nav{order:3;flex-basis:100%}.end{margin-left:auto}}
+:focus-visible{outline:2px solid #fee32d;outline-offset:2px}
+.card img{transition:transform .5s cubic-bezier(.22,.61,.36,1)}.card:hover img{transform:scale(1.04)}
+@media (prefers-reduced-motion:reduce){.card img{transition:none}}
+</style>
+</helmet>
+<div style="min-height: 600px; background: #0b0b0b; color: #f4f3f2; font-family: Inter, system-ui, sans-serif">
+  <sc-if value="{{ plain }}" hint-placeholder-val="{{ false }}">
+    <dc-import name="Header" active="Create" hint-size="100%,65px"></dc-import>
+  </sc-if>
+  <sc-if value="{{ pictures }}" hint-placeholder-val="{{ true }}">
+    <header style="position: relative; z-index: 5">
+      <div style="box-sizing: border-box; min-height: 64px; padding: 10px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; border-bottom: 1px solid #262522">
+        <a href="Main.dc.html" aria-label="Phantra home" style="display: flex; align-items: center; height: 44px"><img src="@logo.svg@" alt="Phantra" style="display: block; height: 25px; width: auto"></a>
+        <nav aria-label="Studio" class="nav">
+          <a href="Main.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; font-size: 16px; font-weight: 600; text-decoration: none; color: #cdc9c0">Home</a>
+          <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4">
+            <button type="button" aria-expanded="{{ t.on }}" onClick="{{ t.pick }}" onMouseEnter="{{ t.hover }}" style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: {{ t.bg }}; color: {{ t.color }}; font: 600 16px Inter, system-ui, sans-serif; cursor: pointer">{{ t.label }}</button>
+          </sc-for>
+        </nav>
+        <span class="end" style="display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #2e2d2a; font-size: 13px; font-weight: 600">100 credits</span>
+      </div>
+      <sc-if value="{{ panel }}" hint-placeholder-val="{{ true }}">
+        <div style="box-sizing: border-box; padding: 24px; background: #151514; border-bottom: 1px solid #2e2d2a; display: flex; flex-wrap: wrap; gap: 24px 40px">
+          <div style="flex: 999 1 560px; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); max-width: {{ panel.max }}; gap: 12px">
+            <sc-for list="{{ panel.cards }}" as="c" hint-placeholder-count="4">
+              <a class="card" href="{{ c.href }}" style="display: flex; flex-direction: column; gap: 10px; text-decoration: none">
+                <span style="display: block; overflow: hidden; border-radius: 12px; aspect-ratio: 4 / 3"><img src="{{ c.img }}" alt="" style="display: block; width: 100%; height: 100%; object-fit: cover"></span>
+                <span style="font-size: 16px; font-weight: 600; line-height: 1.3">{{ c.name }}</span>
+                <span style="margin-top: -6px; font-size: 14px; line-height: 1.4; color: #b3afa6">{{ c.line }}</span>
+              </a>
+            </sc-for>
+          </div>
+          <sc-if value="{{ panel.models }}" hint-placeholder-val="{{ true }}">
+            <div style="flex: 1 1 240px">
+              <p style="margin: 0 0 8px; font-size: 14px; color: #b3afa6">Models</p>
+              <sc-for list="{{ panel.models }}" as="m" hint-placeholder-count="4">
+                <a href="{{ panel.href }}" style="display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 15px; font-weight: 500; text-decoration: none"><img src="{{ m.logo }}" alt="" style="width: 18px; height: 18px">{{ m.name }}</a>
+              </sc-for>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+    </header>
+  </sc-if>
+
+  <main style="box-sizing: border-box; max-width: 1440px; margin: 0 auto; padding: 56px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px 48px">
+    <div style="flex: 1 1 420px">
+      <h1 style="margin: 0 0 10px; font: 400 52px/1 Anton, Impact, sans-serif; text-transform: uppercase">{{ title }}</h1>
+      <p style="margin: 0; max-width: 58ch; font-size: 17px; line-height: 1.55; color: #cdc9c0">{{ line }}</p>
+    </div>
+    <div role="group" aria-label="Menu version" style="display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: #1c1b19">
+      <button type="button" aria-pressed="{{ plain }}" onClick="{{ showA }}" style="min-height: 48px; padding: 0 20px; border: 0; border-radius: 10px; background: {{ aBg }}; color: {{ aColor }}; font: 600 15px Inter, system-ui, sans-serif; cursor: pointer">A: today</button>
+      <button type="button" aria-pressed="{{ pictures }}" onClick="{{ showB }}" style="min-height: 48px; padding: 0 20px; border: 0; border-radius: 10px; background: {{ bBg }}; color: {{ bColor }}; font: 600 15px Inter, system-ui, sans-serif; cursor: pointer">B: proposal</button>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":600}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { v: 'B', open: 'Video' }; }
+  renderVals() {
+    const s = this.state, B = s.v === 'B';
+    const V = 'Video.dc.html', I = 'Image.dc.html', M = 'Main.dc.html';
+    const c = (name, line, img, href) => ({ name, line, img, href });
+    const panels = {
+      Image: { href: I, cards: [c('Create an image', 'Words or photos in, a picture out.', '@s_launch_teaser.jpg@', I), c('Edit a photo', 'Say what to change.', '@s_unboxing.jpg@', I), c('Same person, new scene', 'Keep a face from shot to shot.', '@s_ugc.jpg@', I)], models: [{ name: 'Nano Banana 3', logo: '@l_nanobanana.svg@' }, { name: 'Seedream 5.5', logo: '@l_bytedance.svg@' }, { name: 'FLUX 3.1', logo: '@l_flux.svg@' }, { name: 'All image models', logo: '@l_openai.svg@' }] },
+      Video: { href: V, cards: [c('Create a clip', 'From words, or from one photo.', '@p_meltdown.jpg@', V), c('Effects', 'City giant, iris dive and more.', '@p_city_giant.jpg@', M), c('Talking photo', 'A face reads your script.', '@s_hook.jpg@', M), c('Camera moves', 'Orbit, push in, crane up.', '@p_product_orbit.jpg@', V)], models: [{ name: 'Happy Wan', logo: '@l_alibaba.svg@' }, { name: 'Kling 4.0', logo: '@l_kling.svg@' }, { name: 'Seedance 2.5', logo: '@l_bytedance.svg@' }, { name: 'All video models', logo: '@l_google.svg@' }] },
+      Studio: { href: M, cards: [c('Ad Studio', 'A format, a product, an ad.', '@s_ab_variants.jpg@', M), c('Brand', 'Your colors, fonts and logo.', '@s_brand_kit.jpg@', M), c('Elements', 'People, products and places you reuse.', '@s_dancer.jpg@', M), c('Calendar', 'What goes out, and when.', '@s_day_in_life.jpg@', M)] },
+      Library: { href: M, max: '620px', cards: [c('Projects', 'A brief, a look and its scenes.', '@s_trailer.jpg@', M), c('Everything you made', 'Pictures, clips and final cuts.', '@s_event.jpg@', M)] }
+    };
+    const on = '#f4f3f2', off = 'transparent';
+    return {
+      pictures: B, plain: !B, panel: B && s.open ? panels[s.open] : null,
+      tabs: Object.keys(panels).map((label) => ({ label, on: s.open === label, bg: s.open === label ? '#151514' : off, color: s.open === label ? '#fee32d' : '#cdc9c0', pick: () => this.setState({ open: s.open === label ? '' : label }), hover: () => { if (s.open && s.open !== label) this.setState({ open: label }); } })),
+      title: B ? 'Five items, with pictures' : 'Ten plain links',
+      line: B ? 'Home, Image, Video, Studio, Library. Every page you have now sits under one of them. Plugins moves to the account menu.' : 'What is live now: every page is one click away, and nothing opens.',
+      showA: () => this.setState({ v: 'A' }), showB: () => this.setState({ v: 'B', open: 'Video' }),
+      aBg: B ? off : on, aColor: B ? '#cdc9c0' : '#0b0b0b', bBg: B ? on : off, bColor: B ? '#0b0b0b' : '#cdc9c0'
+    };
+  }
+}
+</script>
+</body>
+</html>
