@@ -271,7 +271,7 @@ def planner(state: GenState) -> GenState:
 
 
 NO_REFS_REASON = ("no reference images behind this spark — a scene is not "
-                  "written from words alone (PHANTRA_REQUIRE_REFS=0 to allow it)")
+                  "written from words alone (unset PHANTRA_REQUIRE_REFS to allow it)")
 
 
 def route_after_planner(state: GenState) -> str:

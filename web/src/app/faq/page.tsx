@@ -76,8 +76,8 @@ const GROUPS: { title: string; items: Faq[] }[] = [
         a: (
           <p>
             They are what grounds a scene. Characters, props, locations and the images you upload are attached
-            to the shot, and the keyframe is drawn from them — a scene with no references never reaches the
-            board, because a clip anchored on nothing is a clip anchored on the model&apos;s guess.
+            to the shot, and the keyframe is drawn from them. A scene renders from words alone too; add a
+            photo when it has to look like a real person, product or place.
           </p>
         ),
       },

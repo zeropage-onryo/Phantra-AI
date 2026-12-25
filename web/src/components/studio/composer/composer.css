@@ -419,8 +419,12 @@
   /* the options wrap inside their own group, so Send keeps its place at
      the right of the first row however many a project and a kit add (QA
      2026-11-02 T13: it dropped to a row of its own, on the left) */
-  flex: 1 1 0;
-  min-width: 0;
+  flex: 1000 1 0;
+  /* a floor, so in the chat's column it takes the second line with Send at
+     that line's end. At 0 it was squeezed to nothing and the model pill lay
+     over Send and took its clicks (2026-12-24). The large grow outbids the
+     row's .spacer, which halved it. */
+  min-width: min(54%, 300px);
   flex-wrap: wrap;
 }
 /* the settings as Higgsfield's chips (2026-11-11): one filled pill per
@@ -535,6 +539,8 @@
   background: rgb(255 255 255 / 0.08);
 }
 .zc .zc-send {
+  /* alone on a line, it is still at the right */
+  margin-left: auto;
   width: 44px;
   height: 44px;
   border: 0;

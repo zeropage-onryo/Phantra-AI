@@ -82,7 +82,12 @@ test('the options wrap inside their own group, so Send keeps its place', () => {
   const css = readFileSync(new URL('../src/components/studio/composer/composer.css', import.meta.url), 'utf8');
   const i = css.indexOf('\n.zc .zc-opts {');
   const opts = css.slice(i, css.indexOf('}', i));
-  assert.match(opts, /flex: 1 1 0;/);
-  assert.match(opts, /min-width: 0;/);
+  assert.match(opts, /flex: 1000 1 0;\s[\s\S]*min-width: min\(54%, 300px\);/);
   assert.match(opts, /flex-wrap: wrap;/);
+});
+
+test("a scene with no photos is not locked: only the server's `blocked` locks its card", () => {
+  const card = readFileSync(new URL("../src/components/studio/render-card.tsx", import.meta.url), "utf8");
+  assert.match(card, /const locked = !!scene\?\.blocked;/);
+  assert.match(card, /TEXT_ONLY_RENDER/);
 });

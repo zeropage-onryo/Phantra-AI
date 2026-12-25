@@ -345,7 +345,9 @@ def test_photo_note_only_for_a_video_turn_with_nothing_to_hold_it(monkeypatch):
     assert note("video", (), {}, results=[{"n": 3}], text="animate #3") == ""
     assert note("video", (), {}, results=None, text="animate #3") == creative_guide.NO_PHOTO_NOTE
     monkeypatch.setattr(preprod, "refs_required", lambda: False)
-    assert note("video", (), {}) == ""                                       # the rule is off
+    # the rule is off (the default): told to write it, never to ask first
+    assert note("video", (), {}) == creative_guide.TEXT_ONLY_NOTE
+    assert note("video", [(b"x", "image/jpeg", "Can")], {}) == ""
 
 
 @pytest.mark.parametrize("image_refs, explore, told", [

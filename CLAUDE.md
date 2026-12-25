@@ -59,7 +59,7 @@ What a signed-in person has:
 - **A scene and its Render card**: timed shots, each rendered as its own clip on fal (Kling,
   Veo, Seedance, LTX, Wan). The priced button on the card is the only place a clip is paid for.
 - **Elements** (`/studio/elements`): the characters, products and places a scene is held to,
-  each with photos and a drawn reference sheet. A scene with no photographs does not render.
+  each with photos and a drawn reference sheet. A scene with no photographs renders from its words.
 - **Public effects pages** (`/effects`, `/effects/<slug>`, 2026-11-05,
   `docs/tasks/task-public-effects-pages.md`): one SEO page per wall tile with a kept showcase
   example, everything derived (`web/src/lib/public-effects.ts`) from the committed
@@ -381,11 +381,10 @@ model cannot draw readable UI. The in-chat Final cut ends on the kit's end card 
   scene holds a person (a `subject` role or a character's photo) and Seedance is picked, the
   refusal names Kling 4.0 / Veo 3.1, and Vesper's picks never put a real person on Seedance.
   Advice, not a lock.
-- **No photographs, no render.** `preprod.reference_gate` is the one predicate: a scene written
-  with no refs is a draft (the connector says `needs_reference`) and every quote and approve
-  refuses it. This is the ONE place output is rejected rather than warned about. It guards
-  SCENES: the direct Video page (`src/direct.py`) renders one free-standing clip from text alone,
-  on Mike's call, and writes no scene.
+- **A scene renders from words alone** (2026-12-24, Mike, reversing his rule of 2026-09-08). The
+  Render card and the brain say what a photo would add; neither blocks. `preprod.reference_gate`
+  is still the one predicate and `PHANTRA_REQUIRE_REFS=1` turns the old rule back on (a scene with
+  no refs is a draft, `needs_reference`, and every quote and approve refuses it).
 - **Keyframes**: one still per shot (`scene_chain.keyframe_scene`), each shot's first frame, the
   previous shot's still alongside for continuity only. Drawn only on a priced approve, the whole
   strip or one shot (`POST /api/scenes/{id}/keyframes {"part": n}`). **The keyframe price is the
@@ -702,8 +701,8 @@ keystroke.
   `{look}`, `{spark}`, `{references}`, `{seconds}` and the other `{...}` names as the templating
   slots.
 - **Prompts request, code advises.** Model output is checked against reality and every mismatch is
-  a visible warning on the saved result. The reference gate is the one exception that rejects; a
-  second one is almost certainly a warning instead.
+  a visible warning on the saved result. The reference gate is the one exception that rejects, and
+  it is off by default; a second one is almost certainly a warning instead.
 - **Anything that calls a model degrades instead of breaking**: a missing key or a failed call is
   a result the caller can report, not an exception that takes down the page. A crawl or a lane
   that finds nothing says so in a line.
