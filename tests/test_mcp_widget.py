@@ -91,6 +91,7 @@ def test_the_card_reads_the_json_text_when_a_plain_dict_has_no_structured_conten
     """Found live: a tool annotated `-> dict` sends its answer as JSON text and no
     structuredContent, so a card reading only the latter drew nothing (a 4px frame)."""
     import asyncio
+    import json
 
     from mcp.server.mcpserver import MCPServer
     server = MCPServer("t")
@@ -102,7 +103,8 @@ def test_the_card_reads_the_json_text_when_a_plain_dict_has_no_structured_conten
     result = asyncio.run(server.call_tool("plain", {}))
     assert result.structured_content is None
     assert 'JSON.parse(blocks[i].text)' in mcp_widget.VIEW_HTML      # the card's fallback
-    assert '"credits_needed": 5' in result.content[0].text
+    # the value, not the spacing: mcp 2.4 writes compact JSON, 2.3 did not
+    assert json.loads(result.content[0].text)["credits_needed"] == 5
 
 
 def test_the_price_notes_tell_the_model_a_card_is_already_showing_the_numbers():
