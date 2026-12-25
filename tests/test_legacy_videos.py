@@ -15,27 +15,35 @@ has no parameter for it -- see preprod.posted_outcomes); the flag under
 test is `videos.legacy`, and the column is only how the backfill guessed
 it once.
 """
+from datetime import date, timedelta
+
 import pytest
 
 from src import autonomy, crag, db, post_seo, preprod, refresh_metrics, taste_judge, winners
 from src import promote_winners as pw
 
 
-def _seed_pair(path, posted_at="2026-06-01"):
+def _seed_pair(path, posted_at=None):
     """A legacy upload that did GREAT and a pipeline post that did fine.
 
     Both measured at day 7, so get_top_performers' equal-age window
     holds them both and the only thing separating them is the flag.
+
+    Dated 30 days back from today, not on a fixed day: derive_signals reads
+    the last 180 days, so a post fixed at 2026-06-01 fell out of the window
+    on 2026-11-28 and turned the suite red with no code change.
     """
+    posted = date.fromisoformat(posted_at) if posted_at else date.today() - timedelta(days=30)
+    posted_at, measured_at = posted.isoformat(), f"{posted + timedelta(days=7)}T00:00:00"
     legacy_id = db.add_video("Cocktail recipe", "youtube", posted_at,
                              topic="cocktails", hook_type="pour",
                              dsn=path, account_id=None)
     pipeline_id = db.add_video("Concept 12", "youtube", posted_at,
                                topic="garage", hook_type="cold open",
                                dsn=path, account_id=None)
-    db.record_metrics(legacy_id, views=100_000, captured_at="2026-06-08T00:00:00",
+    db.record_metrics(legacy_id, views=100_000, captured_at=measured_at,
                       dsn=path, account_id=None)
-    db.record_metrics(pipeline_id, views=9_000, captured_at="2026-06-08T00:00:00",
+    db.record_metrics(pipeline_id, views=9_000, captured_at=measured_at,
                       dsn=path, account_id=None)
     with db.connect(path) as conn:
         conn.execute("UPDATE videos SET legacy = TRUE WHERE id = %s", (legacy_id,))
