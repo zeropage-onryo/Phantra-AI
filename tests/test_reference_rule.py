@@ -1,5 +1,7 @@
 """
-A concept with no reference images is a no-go.
+A concept with no reference images is a no-go, where the rule is on.
+
+OFF by default since 2026-12-24 (Mike): PHANTRA_REQUIRE_REFS=1 turns it on.
 
 Mike's rule, 2026-09-08, and a deliberate exception to the standing
 convention that grounding shapes and never gates ("a crawl is an
@@ -36,9 +38,11 @@ def required(monkeypatch):
 
 # ---------- the switch ----------
 
-def test_the_rule_is_on_by_default(monkeypatch):
+def test_the_rule_is_off_by_default(monkeypatch):
+    """Mike, 2026-12-24: a scene written from words alone may render."""
     monkeypatch.delenv("PHANTRA_REQUIRE_REFS", raising=False)
-    assert preprod.refs_required() is True
+    assert preprod.refs_required() is False
+    assert preprod.reference_gate({"shots": [{"n": 1, "prompt": "p", "refs": []}]}) is None
 
 
 @pytest.mark.parametrize("value", ["0", "false", "no", "off", "OFF"])

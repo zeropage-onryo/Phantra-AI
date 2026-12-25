@@ -1124,7 +1124,12 @@ REQUIRE_REFS_ENV = "PHANTRA_REQUIRE_REFS"
 
 
 def refs_required() -> bool:
-    """Is the reference rule on? Mike's call, 2026-09-08: yes.
+    """Is the reference rule on? OFF unless PHANTRA_REQUIRE_REFS=1 (Mike's
+    call, 2026-12-24, reversing his of 2026-09-08). A scene written from words
+    alone may be priced and rendered: the homepage says a sentence is enough,
+    and a new person with no photos met a Render card that would not render.
+    The card and the brain say what a photo would add (`creative_guide.
+    TEXT_ONLY_NOTE`); neither blocks.
 
     THE ONE SWITCH FOR BOTH ENDS OF THE PIPE (reconciled 2026-09-08).
     The rule grew from two directions on the same day -- the scout (gone
@@ -1136,10 +1141,10 @@ def refs_required() -> bool:
     end had been told to ignore.
 
     Read per call, the way `orchestrator.gates_mode()` is, so
-    `PHANTRA_REQUIRE_REFS=0 python -m src.trigger` is a whole
+    `PHANTRA_REQUIRE_REFS=1 python -m src.trigger` is a whole
     configuration change for one run.
     """
-    return (os.environ.get(REQUIRE_REFS_ENV) or "1").strip().lower() \
+    return (os.environ.get(REQUIRE_REFS_ENV) or "0").strip().lower() \
         not in {"0", "false", "no", "off"}
 
 

@@ -69,6 +69,7 @@ import {
   shapeAsked,
   priceText,
   keyframeNote,
+  TEXT_ONLY_RENDER,
   oneClipNote,
   shotsText,
   keyframePrice,
@@ -190,7 +191,10 @@ export function RenderCard({ conceptId, onCanvas, onStarted, onScene, noStrip, a
     duration: p.duration ?? undefined,
     frame: p.frame ?? undefined,
   });
-  const locked = !!scene && (!!scene.blocked || !(scene.refs || []).length);
+  // the server decides (`blocked`): a scene with no photos renders from its
+  // words since 2026-12-24, and is only told what a photo would add
+  const locked = !!scene?.blocked;
+  const textOnly = !!scene && !(scene.refs || []).length;
   // a pick the card was not served with is priced once, by the server
   const wantKey = scene && pick && !locked && renderers[pick.provider]?.available && !served(scene, pick) ? quoteKey(scene, pick) : "";
   useEffect(() => {
@@ -253,11 +257,13 @@ export function RenderCard({ conceptId, onCanvas, onStarted, onScene, noStrip, a
   // said before the click, never a lock, since a drawn character renders fine
   const peopleNote = pick && (scene.people_refusers || []).includes(pick.model) ? scene.people_note || "" : "";
   const why = locked
-    ? `Cannot render yet · ${scene.blocked || "no reference photos attached"}`
+    ? `Cannot render yet · ${scene.blocked}`
     : done.state === "done"
       ? "Every shot has its clip."
       : done.state === "partial"
         ? `${done.clips} of ${done.of} shots rendered · Render makes the other ${done.of - done.clips}`
+        : textOnly && !parts.some((p) => p.reference_image) && !scene.reference_image
+          ? TEXT_ONLY_RENDER
         : plan?.oneClip
           ? oneClipNote(plan.shots ?? parts.length, quote && !quote.error ? (quote as RenderQuote).references ?? 0 : 0)
           : keyframeNote(parts, scene.reference_image);

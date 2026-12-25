@@ -54,7 +54,6 @@ function standing(c: Concept): { text: string; tone: "" | "ok" | "warn" } {
   const done = renderedOf(c.media_url, c.timeline?.parts);
   if (done.state === "done") return { text: "rendered", tone: "ok" };
   if (done.state === "partial") return { text: `${done.clips} of ${done.of} rendered`, tone: "" };
-  if (!(c.refs || []).length) return { text: "needs a reference photo", tone: "warn" };
   return { text: "not rendered yet", tone: "" };
 }
 

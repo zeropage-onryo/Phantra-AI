@@ -156,6 +156,13 @@ NO_PHOTO_NOTE = ("NO PHOTO IS BEHIND THIS YET: nothing is attached and nothing n
                  "(a character, a product, a place). If they want it written anyway, write it "
                  "and say in one line that it is a draft that needs a photo before it renders.")
 
+# The same turn with the rule off, its default since 2026-12-24: words alone
+# render, so the brain writes and never asks for a photo first.
+TEXT_ONLY_NOTE = ("NO PHOTO IS BEHIND THIS, AND NONE IS NEEDED: the scene is written and renders "
+                  "from their words. Do not ask for a photo before make_video. Only when they "
+                  "name a real person, product or place of their own, say in one line that "
+                  "attaching a photo makes it look like the real one, and write it anyway.")
+
 
 def _last_user_text(conversation) -> str:
     for message in reversed(getattr(conversation, "messages", None) or []):
@@ -166,8 +173,8 @@ def _last_user_text(conversation) -> str:
 
 def photo_note(output, image_refs, grounding, *, kit=None, text: str = "",
                results=None) -> str:
-    """NO_PHOTO_NOTE for a Video turn with nothing to hold a scene to, else
-    "". The rule's own switch (preprod.refs_required) turns it off too.
+    """What a Video turn with nothing to hold a scene to is told, else "":
+    TEXT_ONLY_NOTE, or NO_PHOTO_NOTE where the rule (preprod.refs_required) is on.
 
     Two more things hold a scene (2026-10-27): a product or character the
     brand kit links, named in the person's words (api._kit_refs puts its
@@ -186,7 +193,7 @@ def photo_note(output, image_refs, grounding, *, kit=None, text: str = "",
         except Exception:
             pass                          # the note is advice; a read error keeps it
     from . import preprod
-    return NO_PHOTO_NOTE if preprod.refs_required() else ""
+    return NO_PHOTO_NOTE if preprod.refs_required() else TEXT_ONLY_NOTE
 
 
 # Which make tools a turn is handed, by its output (guide_tools.session's

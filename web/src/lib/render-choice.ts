@@ -335,6 +335,9 @@ export const oneClipNote = (shots: number, photos: number): string =>
   `The whole scene renders as one clip, its ${shots} shots cut inside it` +
   (photos ? `, held to your ${photos} photo${photos === 1 ? "" : "s"}` : "") + ".";
 
+/** Under the button of a scene with no photo and no still behind it. */
+export const TEXT_ONLY_RENDER = "Renders from your words. Add a photo to match a real person or product.";
+
 export function keyframeNote(parts: ShotLike[] | null | undefined, sceneStill: string | null | undefined): string {
   const shots = parts || [];
   const drawn = shots.filter((p) => p.reference_image).length;
