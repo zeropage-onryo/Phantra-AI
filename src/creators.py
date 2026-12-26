@@ -11,7 +11,8 @@ One application per account. Applying again returns the existing row, so a
 second click never makes a duplicate and a rejected application is final
 until Mike reopens it by hand.
 
-CLI (the review is Mike's, like the affiliate one):
+Mike is mailed each application as it arrives (src/owner_mail.py, 2026-12-25)
+and answers it from the CLI:
     python -m src.creators list [pending|approved|rejected]
     python -m src.creators approve <account slug | id> [--note ...]
     python -m src.creators reject  <account slug | id> [--note ...]
@@ -22,7 +23,7 @@ import argparse
 import re
 import sys
 import threading
-from typing import Any, Optional
+from typing import Any, Callable, Optional
 
 from . import db
 
@@ -120,10 +121,13 @@ def get(account_id: int, *, dsn: Optional[str] = None) -> dict:
 
 def apply(account_id: int, *, channel_url: str, what_you_make: str, accept_terms: bool,
           full_name: str = "", country: str = "", more_links: str = "", contribute: str = "",
+          on_new: Optional[Callable[[dict], None]] = None,
           dsn: Optional[str] = None) -> dict:
     """Record an application. The form is a link, a line about the work and
     the terms box; a name and country are asked for but not required. One per
-    account. Raises CreatorError on a bad form."""
+    account. Raises CreatorError on a bad form. `on_new` gets the saved row,
+    after the commit and only when this call made it (never on a second
+    click), so the owner hears of each application once."""
     if not accept_terms:
         raise CreatorError("terms_required", "agree to the creator terms to apply")
     url = _url(channel_url)
@@ -143,7 +147,9 @@ def apply(account_id: int, *, channel_url: str, what_you_make: str, accept_terms
             "VALUES (%s, %s, %s, %s, %s, %s, %s, %s) RETURNING *",
             (account_id, _text(full_name, limit=120), _text(country, limit=80), url,
              _text(more_links), work, _text(contribute), TERMS_VERSION)).fetchone()
-        return _public(dict(row))
+    if on_new:
+        on_new(dict(row))
+    return _public(dict(row))
 
 
 # --------------------------------------------------------------------------

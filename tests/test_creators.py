@@ -13,7 +13,7 @@ from fastapi.testclient import TestClient
 
 from app import auth
 from app.main import app
-from src import accounts, creators, db
+from src import accounts, creators, db, owner_mail
 
 client = TestClient(app)
 WORK = "Short films shot on a phone, cut and graded in Resolve."
@@ -117,3 +117,50 @@ def test_a_bad_application_is_a_400_with_a_code(world):
         assert r.status_code == 400 and r.json()["error"]["code"] == "bad_channel"
     finally:
         app.dependency_overrides.pop(auth.current_account_id, None)
+
+
+# --- the owner's mail (2026-12-25) ----------------------
+
+@pytest.fixture
+def mailbox(monkeypatch):
+    sent = []
+    monkeypatch.setenv("RESEND_API_KEY", "re_test")
+    monkeypatch.setenv("PHANTRA_OWNER_EMAIL", "owner@example.com")
+    monkeypatch.setattr(owner_mail, "_post", lambda payload, key: sent.append(payload) or 200)
+    return sent
+
+
+@pytest.fixture
+def acting():
+    yield lambda acct: app.dependency_overrides.__setitem__(auth.current_account_id, lambda: acct)
+    app.dependency_overrides.pop(auth.current_account_id, None)
+
+
+def test_the_owner_is_mailed_once_per_application(world, mailbox, acting):
+    acting(make_account(world, "gil"))
+    body = {"channel_url": "https://youtube.com/@gil", "what_you_make": WORK,
+            "full_name": "Gil\nBcc: x", "accept_terms": True}
+    for _ in range(2):
+        assert client.post("/api/creators/apply", json=body).status_code == 200
+    assert len(mailbox) == 1
+    assert mailbox[0]["to"] == ["owner@example.com"]
+    assert "\n" not in mailbox[0]["subject"]
+    assert WORK in mailbox[0]["text"] and "https://youtube.com/@gil" in mailbox[0]["text"]
+    assert mailbox[0]["reply_to"] == "test@example.com"
+
+
+def test_a_mail_failure_never_loses_the_application(world, mailbox, acting, monkeypatch):
+    def boom(payload, key):
+        raise RuntimeError("down")
+    monkeypatch.setattr(owner_mail, "_post", boom)
+    acct = make_account(world, "hal")
+    acting(acct)
+    r = client.post("/api/creators/apply", json={
+        "channel_url": "https://youtube.com/@hal", "what_you_make": WORK, "accept_terms": True})
+    assert r.status_code == 200 and creators.get(acct, dsn=world)["status"] == "pending"
+
+
+def test_no_settings_no_mail(monkeypatch):
+    monkeypatch.delenv("RESEND_API_KEY", raising=False)
+    monkeypatch.setattr(owner_mail, "_post", lambda *a: pytest.fail("posted"))
+    assert owner_mail.send("s", "t") is False
