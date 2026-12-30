@@ -77,6 +77,7 @@ from src.cut import uploads as cut_uploads
 from src.cut.doc import parse_handle
 
 from . import auth, jobs
+from .off_loop import off_loop
 
 router = APIRouter(prefix="/cut")
 
@@ -591,6 +592,7 @@ def _start_preview(handle: str, source: str, account_id: Optional[int]) -> bool:
 
 
 @router.post("/media")
+@off_loop("form")
 async def cut_media_upload(request: Request,
                            account_id: int = Depends(auth.current_account_id)):
     """Upload a music bed, voiceover, piece of footage or still -> an
