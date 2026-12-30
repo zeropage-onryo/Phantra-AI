@@ -357,9 +357,35 @@ def tick(dsn: Optional[str] = None, *, account_id: Optional[int] = None,
     return out
 
 
+# Credits a dead job left on hold (2026-12-30). This is the one process that
+# is always awake, so it also runs the ledger's reaper: hourly, the first
+# sweep after the API beside it has finished starting (and made its tables).
+HOLD_SWEEP_SECONDS = 3600
+HOLD_SWEEP_FIRST = 300
+
+
+def sweep_holds(dsn: Optional[str] = None) -> Optional[dict[str, Any]]:
+    """Give back, or settle, every hold older than ledger.DEFAULT_REAP_AGE.
+    Never raises: a sweep that failed is tried again in an hour, and posts
+    go out regardless."""
+    from . import ledger
+    try:
+        with db.connect(dsn) as conn:
+            if not db.table_exists(conn, "credit_entries"):
+                return None
+        done = ledger.reap(dsn=dsn)
+    except Exception:                                   # noqa: BLE001
+        traceback.print_exc(file=sys.stderr)
+        return None
+    if any(done.values()):
+        print(f"publish_worker: stuck credit holds {done}", file=sys.stderr)
+    return done
+
+
 def run(interval: float = TICK_SECONDS, *, dsn: Optional[str] = None,
         account_id: Optional[int] = None, once: bool = False) -> None:
     stop = {"now": False}
+    next_sweep = time.monotonic() + HOLD_SWEEP_FIRST
 
     def _stop(signum, frame):
         stop["now"] = True
@@ -378,6 +404,9 @@ def run(interval: float = TICK_SECONDS, *, dsn: Optional[str] = None,
             traceback.print_exc(file=sys.stderr)
         if once or stop["now"]:
             return
+        if account_id is None and time.monotonic() >= next_sweep:
+            next_sweep = time.monotonic() + HOLD_SWEEP_SECONDS
+            sweep_holds(dsn)
         slept = 0.0
         while slept < interval and not stop["now"]:
             time.sleep(min(1.0, interval - slept))

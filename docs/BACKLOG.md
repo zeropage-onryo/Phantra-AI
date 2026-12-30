@@ -1459,6 +1459,8 @@ so to the chat that started it, or may have died mid-way with its credit
 hold still outstanding: `ledger.reap` is what releases a stale hold, and
 nothing in `src/`, `app/` or `ops/` calls it on its own (checked 2026-10-11),
 so that is a release somebody runs by hand.
+**2026-12-30:** the publish worker runs it every hour now, for holds over six hours old.
+The forgotten job itself is still open.
 
 Unknown: how often the Fly machine restarts while a job is running. A push to
 `main` deploys, and on a busy day there are many.

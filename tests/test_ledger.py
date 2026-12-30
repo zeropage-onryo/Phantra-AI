@@ -560,11 +560,40 @@ def test_reap_settles_a_hold_whose_render_landed(led):
 
     result = ledger.reap(datetime.now(timezone.utc) + timedelta(minutes=1), dsn=dsn)
     assert result == {"settled": [hold_id], "released": [], "orphaned": []}
-    # settled at the ACTUAL cost, converted at the CHARGE (2.50 * 2.4 = 600)
-    assert ledger.available(account, dsn) == 1000 - ledger.charge_credits(2.50) == 400
+    # the ACTUAL cost at the CHARGE is 600 (2.50 * 2.4), and the person was
+    # shown 300: an unattended debit never takes more than was held
+    assert ledger.charge_credits(2.50) == 600
+    assert ledger.available(account, dsn) == 1000 - 300
     settles = [e for e in ledger.entries(account, dsn, ref="render-1")
                if e["kind"] == "settle"]
     assert all(e["generation_id"] == gen_id for e in settles)
+
+
+def test_reap_gives_back_what_a_cheaper_render_did_not_use(led):
+    dsn, account = led
+    ledger.grant(account, 1000, "subscription", dsn=dsn)
+    ledger.hold(account, 300, ref="render-1", provider="fal", dsn=dsn)
+    _generation(dsn, account, "render-1", output_path="/tmp/a.mp4", cost_usd=1.00)
+    ledger.reap(datetime.now(timezone.utc) + timedelta(minutes=1), dsn=dsn)
+    assert ledger.available(account, dsn) == 1000 - ledger.charge_credits(1.00) == 760
+
+
+def test_one_hold_that_will_not_close_does_not_stop_the_sweep(led, monkeypatch, capsys):
+    dsn, account = led
+    ledger.grant(account, 1000, "subscription", dsn=dsn)
+    bad = ledger.hold(account, 100, ref="render-1", provider="fal", dsn=dsn)
+    good = ledger.hold(account, 200, ref="render-2", provider="fal", dsn=dsn)
+    real = ledger.release
+
+    def release(hold_id, reason, dsn=None):
+        if hold_id == bad:
+            raise ledger.LedgerError("already settled")
+        return real(hold_id, reason, dsn=dsn)
+
+    monkeypatch.setattr(ledger, "release", release)
+    result = ledger.reap(datetime.now(timezone.utc) + timedelta(minutes=1), dsn=dsn)
+    assert result == {"settled": [], "released": [good], "orphaned": []}
+    assert f"hold {bad} not closed" in capsys.readouterr().err
 
 
 def test_reap_releases_a_hold_whose_render_failed(led):
