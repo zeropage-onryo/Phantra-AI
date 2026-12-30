@@ -86,7 +86,7 @@ Status: **approved by Mike 2026-10-20**; built the same day (see "As built" at t
   - tests with a mocked fal client, then a PR.
   - No live render.
 - **Agent C, page:**
-  - CTA (150 trial credits), spec table, credits per 10 s, FAQ with JSON-LD, Vesper pitch, consent line;
+  - CTA (100 trial credits), spec table, credits per 10 s, FAQ with JSON-LD, Vesper pitch, consent line;
   - a Vercel preview.
 - Claude checks the page facts against this doc.
 - **Mike's gates:** approve the first real render (one 10 s clip, about $1.05 plus TTS), the preview, and the merge.

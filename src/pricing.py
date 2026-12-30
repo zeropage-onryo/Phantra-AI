@@ -321,7 +321,7 @@ PLANS: dict[str, Plan] = {
 # (2026-10-21, Mike's call): credits pay for what it spends, so no plan
 # gates it. The Pro/Max-only gate of 2026-10-20 is gone (app/mcp_mount.py).
 
-# STORAGE. Free is the trial workspace: no plan, 150 credits once.
+# STORAGE. Free is the trial workspace: no plan, 100 credits once.
 FREE_STORAGE_GB = 2
 STORAGE_USD_PER_GB = "0.015"     # Cloudflare R2 Standard, checked 2026-10-20
 STORAGE_SHARE = "0.10"           # of the worst month's margin
