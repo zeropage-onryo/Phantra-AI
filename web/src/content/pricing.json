@@ -1,5 +1,5 @@
 {
-  "pricing_version": "2026-11-02-fal-v6",
+  "pricing_version": "2026-12-30-fal-v7",
   "credit_cents": 1,
   "markup": "2.4",
   "markup_by_model": {
@@ -181,7 +181,7 @@
       "tier": "creator",
       "max_seconds": null,
       "seconds": 5,
-      "credits": 170,
+      "credits": 105,
       "frame": "720p"
     },
     {
@@ -192,7 +192,7 @@
       "tier": "creator",
       "max_seconds": null,
       "seconds": 5,
-      "credits": 213,
+      "credits": 126,
       "frame": "720p"
     },
     {
