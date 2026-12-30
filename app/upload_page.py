@@ -35,6 +35,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 from fastapi import APIRouter, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
@@ -221,7 +222,8 @@ async def upload_post(request: Request, token: str):
         return _problem(request, "this upload link was already used -- ask the chat "
                                  "for a new one", 410)
     try:
-        result = _save(data, kind, ext, claims)
+        # the decode and the bucket upload, off the event loop (app/off_loop.py)
+        result = await run_in_threadpool(_save, data, kind, ext, claims)
     except cut_uploads.UploadRefused as e:
         upload_links.forget(claims["token_id"], claims["account_id"])
         return _problem(request, str(e), {"too_big": 413, "out_of_storage": 507}.get(e.code, 400))

@@ -249,6 +249,9 @@ No Supabase token is stored after sign-in.
   (an in-process, deliberately non-persistent job registry with one SSE feed,
   `/api/jobs/stream`). uvicorn runs with `--timeout-graceful-shutdown 3` because the SSE socket
   otherwise wedges every reload and deploy.
+- **Nothing blocks the event loop** (2026-12-30): one process serves everyone, so a route is a plain
+  `def`, or an `async def` under `@off_loop("form")` (`app/off_loop.py`) when it must await a body.
+  `tests/test_off_loop.py` fails a new one that is neither and lists the exceptions with reasons.
 - `web/` is the Next.js site and studio; `prompts/` holds every prompt as plain text; `ops/` holds
   scripts (report first, `--write` to act, re-runnable); `docs/` holds task files, the backlog,
   the billing design and the runbook.

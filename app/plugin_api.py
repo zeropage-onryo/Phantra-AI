@@ -37,6 +37,7 @@ import threading
 from typing import Any, Optional
 
 from fastapi import APIRouter, Depends, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -460,7 +461,8 @@ async def upload(request: Request):
         return _error(413, "too_big", f"That picture is over "
                                       f"{upload_page.IMAGE_CAP // upload_page.MB} MB.")
     try:
-        saved = upload_page._save(data, kind, ext, {"account_id": int(caller["account_id"])})
+        saved = await run_in_threadpool(
+            upload_page._save, data, kind, ext, {"account_id": int(caller["account_id"])})
     except cut_uploads.UploadRefused as e:
         return _error({"too_big": 413, "out_of_storage": 507}.get(e.code, 400), e.code, str(e))
     except Exception as e:                                          # noqa: BLE001

@@ -79,6 +79,7 @@ from . import (
     workflow_runner,
 )
 from . import creative_projects as creative_projects_routes
+from .off_loop import off_loop
 
 router = APIRouter(prefix="/api")
 
@@ -491,6 +492,7 @@ def ad_results_summary(account_id: int = Depends(auth.current_account_id)):
 
 
 @router.post("/ad-results/import")
+@off_loop("form")
 async def ad_results_import(request: Request, account_id: int = Depends(auth.current_account_id)):
     """One CSV export (multipart `file`). Upserted by ad and window, so the
     same export twice changes nothing. 400 with the reason for a file that is
@@ -965,6 +967,7 @@ def me_email(request: Request, body: EmailChangeBody,
 # your editor's local history before trusting it to be what was there.
 
 @router.post("/creative-guide")
+@off_loop("form")
 async def creative_guide_reply(request: Request,
                                account_id: int = Depends(auth.current_account_id)):
     """One turn of the conversation, as a job.
@@ -1334,6 +1337,7 @@ def _guide_tools(account_id: int, *, local: bool = False,
 
 
 @router.post("/creative-guide/act")
+@off_loop("json")
 async def creative_guide_act(request: Request,
                              account_id: int = Depends(auth.current_account_id)):
     """The confirm card's click: run ONE write tool the Guide proposed.
@@ -2664,6 +2668,7 @@ async def _create_from_form(kind: str, request: Request, account_id: int):
 
 
 @router.post("/assets/locations")
+@off_loop("form")
 async def asset_create_location(request: Request, account_id: int = Depends(auth.current_account_id)):
     return await _create_from_form("location", request, account_id)
 
@@ -2673,11 +2678,13 @@ async def _create_entity(kind: str, request: Request, account_id: int):
 
 
 @router.post("/assets/characters")
+@off_loop("form")
 async def asset_create_character(request: Request, account_id: int = Depends(auth.current_account_id)):
     return await _create_entity("character", request, account_id)
 
 
 @router.post("/assets/props")
+@off_loop("form")
 async def asset_create_prop(request: Request, account_id: int = Depends(auth.current_account_id)):
     return await _create_entity("prop", request, account_id)
 
@@ -3694,6 +3701,7 @@ SCENE_COUNT_DEFAULT = 1
 
 
 @router.post("/scenes/run")
+@off_loop("form")
 async def scenes_run(request: Request, account_id: int = Depends(auth.current_account_id)):
     """Several takes on one idea, to pick between -- the Studio Create
     button (2026-08-28).
@@ -4900,6 +4908,7 @@ async def _spool_clip(upload, dest: Path) -> Optional[JSONResponse]:
 
 
 @router.post("/queue/manual/{concept_id}/clip")
+@off_loop("form")
 async def queue_manual_import(concept_id: int, request: Request,
                               account_id: int = Depends(auth.current_account_id)):
     """Drag the finished mp4 onto its card and it is filed. The lane's
@@ -5921,6 +5930,7 @@ def _save_upload_ref(jpeg: bytes) -> Optional[str]:
 
 
 @router.post("/refs/upload")
+@off_loop("form")
 async def refs_upload(request: Request, account_id: int = Depends(auth.current_account_id)):
     """Upload reference photos from disk, return the URLs they ride on.
 
@@ -6069,6 +6079,7 @@ def scene_grounding(spark, client=None) -> str:
 
 
 @router.post("/pipeline/run")
+@off_loop("form")
 async def pipeline_run(request: Request, account_id: int = Depends(auth.current_account_id)):
     """The Create button: one full concept from the composer's prompt,
     grounded exactly the way /concepts/generate grounds -- reference
@@ -7329,6 +7340,7 @@ def _sent_provenance(told: dict, shown: str, sent: str, kit, said: str,
 
 
 @router.post("/generate/run")
+@off_loop("form")
 async def generate_run(request: Request, account_id: int = Depends(auth.current_account_id)):
     """The Generate button: preset + prompt (+ attached image/video
     references) -> Ground -> Enhance -> saved one-shot concept -> the
@@ -7686,6 +7698,7 @@ def _form_int(form, name: str) -> Optional[int]:
 
 
 @router.post("/direct/video/run")
+@off_loop("form")
 async def direct_video_run(request: Request, account_id: int = Depends(auth.current_account_id)):
     """One clip on the model the person picked, as a job. Multipart: the
     prompt, model, seconds, resolution, aspect and `expect_credits`, plus an
@@ -7767,6 +7780,7 @@ async def direct_video_run(request: Request, account_id: int = Depends(auth.curr
 
 
 @router.post("/direct/image/run")
+@off_loop("form")
 async def direct_image_run(request: Request, account_id: int = Depends(auth.current_account_id)):
     """One still on the model the person picked, as a job. Multipart: the
     prompt, model, aspect and `expect_credits`, with references as `files`

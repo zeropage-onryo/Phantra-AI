@@ -49,6 +49,7 @@ import hashlib
 import os
 import secrets as _secrets
 import sys
+import threading
 import time
 from collections import defaultdict, deque
 from typing import Any, Optional
@@ -521,6 +522,7 @@ def _redirect(url: str) -> Exception:
 # --------------------------------------------------------------------------
 
 _hits: dict[tuple, deque] = defaultdict(deque)
+_hits_lock = threading.Lock()      # sign-in routes run in worker threads
 RATE_LIMITS = {"consent": (30, 60.0), "login": (10, 60.0), "signup": (5, 60.0),     # (max, window s)
                "otp": (5, 60.0), "verify": (10, 60.0),
                # a password set/change/reset: each one re-proves the
@@ -536,13 +538,14 @@ def _rate_limited(request: Request, bucket: str) -> bool:
     limit, window = RATE_LIMITS[bucket]
     key = (bucket, request.client.host if request.client else "?")
     now = time.monotonic()
-    window_hits = _hits[key]
-    while window_hits and now - window_hits[0] > window:
-        window_hits.popleft()
-    if len(window_hits) >= limit:
-        return True
-    window_hits.append(now)
-    return False
+    with _hits_lock:
+        window_hits = _hits[key]
+        while window_hits and now - window_hits[0] > window:
+            window_hits.popleft()
+        if len(window_hits) >= limit:
+            return True
+        window_hits.append(now)
+        return False
 
 
 # --------------------------------------------------------------------------
@@ -772,7 +775,7 @@ def _valid_email(email: str) -> bool:
 
 
 @router.post("/email")
-async def email_code(request: Request, email: str = Form(...)):
+def email_code(request: Request, email: str = Form(...)):
     """Send a one-time code to this address (creating the Supabase user
     if it is new). Always lands on the code step, never says whether the
     address already had an account."""
@@ -799,8 +802,8 @@ async def email_code(request: Request, email: str = Form(...)):
 
 
 @router.post("/verify")
-async def verify_code(request: Request, email: str = Form(...),
-                      token: str = Form(...)):
+def verify_code(request: Request, email: str = Form(...),
+                token: str = Form(...)):
     """The code from the email -> a GoTrue session -> the same _finish
     every other door ends in."""
     email = email.strip().lower()
@@ -825,9 +828,9 @@ async def verify_code(request: Request, email: str = Form(...),
 # --------------------------------------------------------------------------
 
 @router.post("/signup")
-async def signup(request: Request, email: str = Form(...),
-                 password: str = Form(...),
-                 password2: Optional[str] = Form(None)):
+def signup(request: Request, email: str = Form(...),
+           password: str = Form(...),
+           password2: Optional[str] = Form(None)):
     """Create an account WITH a password (the sign-in page's "Create a
     password" step since 2026-10-03 -- the route had been here since
     2026-09-03 with no form posting to it). `password2` is the confirm
@@ -870,8 +873,8 @@ async def signup(request: Request, email: str = Form(...),
 
 
 @router.post("/login")
-async def login(request: Request, email: str = Form(...),
-                password: str = Form(...)):
+def login(request: Request, email: str = Form(...),
+          password: str = Form(...)):
     if _rate_limited(request, "login"):
         return _signin_error("too many attempts -- wait a minute", open_step="password")
     if not configured():
@@ -1000,7 +1003,7 @@ def _reset_page(email: str, step: str = "reset",
 
 
 @router.post("/forgot")
-async def forgot(request: Request, email: str = Form(...)):
+def forgot(request: Request, email: str = Form(...)):
     """Forgot my password: a recovery code (and link) to the address.
     Always lands on the reset step, never says whether the address has
     an account -- the same posture as the code door."""
@@ -1023,9 +1026,9 @@ async def forgot(request: Request, email: str = Form(...)):
 
 
 @router.post("/reset")
-async def reset(request: Request, password: str = Form(...),
-                password2: Optional[str] = Form(None),
-                email: str = Form(""), token: str = Form("")):
+def reset(request: Request, password: str = Form(...),
+          password2: Optional[str] = Form(None),
+          email: str = Form(""), token: str = Form("")):
     """The new password. Two ways to have proved the inbox: the code
     typed on the reset step (`token`, verified as type=recovery), or the
     recovery LINK, whose callback parked the session's token in the
@@ -1066,14 +1069,14 @@ async def reset(request: Request, password: str = Form(...),
 
 
 @router.post("/logout")
-async def logout():
+def logout():
     response = RedirectResponse("/signin", status_code=303)
     clear_session(response)
     return response
 
 
 @router.get("/logout")
-async def logout_get(next: Optional[str] = None):
+def logout_get(next: Optional[str] = None):
     """Sign-out as a top-level navigation, for a front end on another
     origin: its own cookie it clears through the proxy (the POST above),
     then it sends the browser HERE so this origin's cookie goes too --
@@ -1087,7 +1090,7 @@ async def logout_get(next: Optional[str] = None):
 
 
 @router.get("/handoff")
-async def handoff(request: Request, t: str = "", next: Optional[str] = None):
+def handoff(request: Request, t: str = "", next: Optional[str] = None):
     """The receiving end of handoff_redirect, reached THROUGH the front
     end's proxy so the cookie issued here belongs to that origin. A bad
     or stale token is a sign-in error, never a session."""
@@ -1130,8 +1133,8 @@ CONFIRM_TYPES = ("email", "signup", "magiclink", "recovery", "email_change")
 
 
 @router.get("/confirm")
-async def confirm(request: Request, token_hash: str = "", type: str = "",
-                  next: Optional[str] = None):
+def confirm(request: Request, token_hash: str = "", type: str = "",
+            next: Optional[str] = None):
     """The emailed link, verified here rather than at Supabase. A sign-in
     link ends in _finish like every door; a recovery link parks the
     session and lands on the new-password step; an email-change link
@@ -1189,24 +1192,24 @@ def _oauth_login(request: Request, provider: str):
 
 
 @router.get("/google/login")
-async def google_login(request: Request):
+def google_login(request: Request):
     return _oauth_login(request, "google")
 
 
 @router.get("/discord/login")
-async def discord_login(request: Request):
+def discord_login(request: Request):
     return _oauth_login(request, "discord")
 
 
 @router.get("/apple/login")
-async def apple_login(request: Request):
+def apple_login(request: Request):
     return _oauth_login(request, "apple")
 
 
 @router.get("/callback", name="auth_callback")
-async def auth_callback(request: Request, code: Optional[str] = None,
-                        error: Optional[str] = None,
-                        error_description: Optional[str] = None):
+def auth_callback(request: Request, code: Optional[str] = None,
+                  error: Optional[str] = None,
+                  error_description: Optional[str] = None):
     """Where Supabase sends the person back. One callback for every
     provider: which one they used is in the token's app_metadata, and
     accounts.claim does not care."""
@@ -1234,14 +1237,14 @@ async def auth_callback(request: Request, code: Optional[str] = None,
 # The URLs the rollout checklist registered before Supabase: kept as
 # aliases so an old bookmark or dashboard entry still lands.
 @router.get("/google/callback")
-async def google_callback(request: Request, code: Optional[str] = None,
-                          error: Optional[str] = None,
-                          error_description: Optional[str] = None):
-    return await auth_callback(request, code, error, error_description)
+def google_callback(request: Request, code: Optional[str] = None,
+                    error: Optional[str] = None,
+                    error_description: Optional[str] = None):
+    return auth_callback(request, code, error, error_description)
 
 
 @router.get("/discord/callback")
-async def discord_callback(request: Request, code: Optional[str] = None,
-                           error: Optional[str] = None,
-                           error_description: Optional[str] = None):
-    return await auth_callback(request, code, error, error_description)
+def discord_callback(request: Request, code: Optional[str] = None,
+                     error: Optional[str] = None,
+                     error_description: Optional[str] = None):
+    return auth_callback(request, code, error, error_description)

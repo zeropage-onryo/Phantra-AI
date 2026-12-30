@@ -26,6 +26,7 @@ that was using it.
 from __future__ import annotations
 
 import hashlib
+import uuid
 from pathlib import Path
 from typing import Optional
 
@@ -90,7 +91,10 @@ def save(jpeg: bytes, account_id: Optional[int] = None) -> Optional[str]:
         name = hashlib.sha256(jpeg).hexdigest()[:24] + ".jpg"
         target = REFS_DIR / name
         if not target.exists():
-            target.write_bytes(jpeg)
+            # whole or not there: two uploads of one photo can now run side by side
+            part = target.with_name(f"{name}.{uuid.uuid4().hex}.part")
+            part.write_bytes(jpeg)
+            part.replace(target)
         mirror_to_r2(target, account_id)
         return f"/refs/{name}"
     except Exception:

@@ -18,6 +18,7 @@ from pydantic import BaseModel
 from src import brand_kits, preprod, projects
 
 from . import auth
+from .off_loop import off_loop
 
 router = APIRouter()
 
@@ -111,6 +112,7 @@ def kits_restore(kit_id: int, account_id: int = Depends(auth.current_account_id)
 
 
 @router.post("/brand-kits/{kit_id}/assets")
+@off_loop("form")
 async def kits_add_asset(kit_id: int, request: Request,
                          account_id: int = Depends(auth.current_account_id)):
     """multipart: `role`, `file`, and for a font `licensed=1` -- the person
