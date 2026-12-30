@@ -444,6 +444,8 @@ OWNED_TABLES = (
 # is the loop." A label is not a fence -- rag_documents.project ranks a
 # tenant's own lessons first without hiding anyone else's.
 SHARED_TABLES = {
+    "outage_alerts": "which outage mails went to the studio's owner; about the "
+                     "service, not a customer's data (src/outage_alerts.py)",
     # -- the auth schema itself: it defines tenancy, it is not subject to it
     "users": "the profile mirror of Supabase's auth.users; ownership is "
              "derived FROM this table (identities and passwords are Supabase's)",

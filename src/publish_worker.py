@@ -58,7 +58,7 @@ from typing import Any, Optional
 
 import requests
 
-from . import db, posts, social, social_connections
+from . import db, outage_alerts, posts, social, social_connections
 from .social.base import ConnectRefused, PostFailed, PostResult
 
 TICK_SECONDS = 20
@@ -369,6 +369,7 @@ def run(interval: float = TICK_SECONDS, *, dsn: Optional[str] = None,
     except (ValueError, OSError):  # pragma: no cover - not the main thread
         pass
     print(f"publish_worker: {worker_name()} every {interval:g}s", file=sys.stderr)
+    next_check = 0.0
     while True:
         try:
             summary = tick(dsn, account_id=account_id)
@@ -376,6 +377,15 @@ def run(interval: float = TICK_SECONDS, *, dsn: Optional[str] = None,
                 print(f"publish_worker: {summary}", file=sys.stderr)
         except Exception:
             traceback.print_exc(file=sys.stderr)
+        # The one process that is always awake also watches for outages
+        # (src/outage_alerts.py). Its own try: a broken check must not stop
+        # posts, and a broken post must not stop the check.
+        if account_id is None and not once and time.monotonic() >= next_check:
+            next_check = time.monotonic() + outage_alerts.CHECK_SECONDS
+            try:
+                outage_alerts.check(dsn)
+            except Exception:
+                traceback.print_exc(file=sys.stderr)
         if once or stop["now"]:
             return
         slept = 0.0

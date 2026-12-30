@@ -683,6 +683,10 @@ keystroke.
   platform's no, and marks a dead worker's row an error rather than resending. A landed post
   writes a `videos` row (the audience loop) and `outcomes.record("post")`. It runs as a third
   supervisord program on Fly. TikTok and Facebook are the next providers.
+- **Outage mail** (2026-12-30, `src/outage_alerts.py`): the publish worker also checks every five
+  minutes for a render model or a model stage (Vesper) that is failing, and mails the owner
+  through `src/owner_mail.py`, one mail a day per problem, never a prompt, never for a content
+  filter's no. Needs `RESEND_API_KEY` + `PHANTRA_OWNER_EMAIL`; `PHANTRA_OUTAGE_ALERTS=0` is off.
 - **The calendar** (2026-10-22, `docs/tasks/task-calendar.md`): `/studio/calendar` (a rail entry
   and header tab beside Timeline; `components/studio/calendar/`), four views over `GET /api/posts`
   (week with drag-to-move, month, list with Post again, and Feed: one account's grid over its
