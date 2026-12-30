@@ -54,9 +54,28 @@ def test_seedance_25_at_480p_and_720p_is_replicates_and_1080p_stays_on_fal(monke
     assert fal.host_for("seedance2.5", "480p") == "replicate"
     assert fal.host_for("seedance2.5", None) == "replicate"           # the row's default, 720p
     assert fal.host_for("seedance2.5", "1080p") == "fal"
-    assert fal.host_for("seedance2", "720p") == "fal"                 # no second host listed
+    assert fal.host_for("veo3.1", "720p") == "fal"                    # no second host listed
     monkeypatch.setenv(fal.REPLICATE_ENV, "0")
     assert fal.host_for("seedance2.5", "720p") == "fal"
+
+
+def test_seedance_20_and_20_fast_render_on_replicate_at_every_tier(monkeypatch):
+    """2026-12-30: Replicate resells Seedance 2.0 at $0.08 / $0.18 / $0.45 a
+    second (480p / 720p / 1080p) and 2.0 Fast at $0.07 / $0.15, 34-45% under
+    fal. Every tier each row offers moves, and is priced as Replicate."""
+    for tier, usd in {"480p": 0.08, "720p": 0.18, "1080p": 0.45}.items():
+        assert fal.host_for("seedance2", tier) == "replicate"
+        assert fal.price_per_second("seedance2", tier) == usd
+    for tier, usd in {"480p": 0.07, "720p": 0.15}.items():
+        assert fal.host_for("seedance2-fast", tier) == "replicate"
+        assert fal.price_per_second("seedance2-fast", tier) == usd
+    assert fal.VIDEO_MODELS["seedance2"]["hosts"]["replicate"]["model"] == "bytedance/seedance-2.0"
+    assert (fal.VIDEO_MODELS["seedance2-fast"]["hosts"]["replicate"]["model"]
+            == "bytedance/seedance-2.0-fast")
+    monkeypatch.setenv(fal.REPLICATE_ENV, "0")
+    assert fal.host_for("seedance2", "720p") == "fal"
+    assert fal.price_per_second("seedance2", "720p") == 0.3034
+    assert fal.price_per_second("seedance2-fast", "720p") == 0.2419
 
 
 def test_the_quote_prices_the_host_that_renders(monkeypatch):

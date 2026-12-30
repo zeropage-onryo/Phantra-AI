@@ -360,6 +360,18 @@ VIDEO_MODELS: dict[str, dict] = {
         # 1,000 (2026-10-27): 720p is the card's $0.2419/s, 480p about
         # 10,300 tokens a second, $0.1154 -- it was priced at the 720p rate
         "prices": {"480p": 0.1154, "720p": 0.2419},
+        # A SECOND HOST (2026-12-30, as on 2.5): Replicate's
+        # bytedance/seedance-2.0-fast is $0.07/s at 480p and $0.15/s at 720p
+        # with no video input, against fal's $0.1154 / $0.2419 (38-39% less).
+        # Same schema as 2.5 (image, last_frame_image, reference_images up to
+        # 9, generate_audio, integer duration up to 15, adaptive aspect), so
+        # src/replicate.py translates it unchanged. fal's 2.0 Fast ref2v takes
+        # no video, so no camera clip is lost. Read off the model page's
+        # billingConfig and input schema that day.
+        "hosts": {"replicate": {"model": "bytedance/seedance-2.0-fast",
+                                "prices": {"480p": 0.07, "720p": 0.15},
+                                "checked": "2026-12-30",
+                                "source": "https://replicate.com/bytedance/seedance-2.0-fast"}},
         "platform": "seedance",
         "checked": "2026-10-27",
         "source": "https://fal.ai/models/bytedance/seedance-2.0/fast/image-to-video/api",
@@ -378,6 +390,17 @@ VIDEO_MODELS: dict[str, dict] = {
         "default_resolution": "720p",
         # 480p by the same token rule at $0.014 per 1,000 (2026-10-27)
         "prices": {"480p": 0.1443, "720p": 0.3034, "1080p": 0.682},
+        # A SECOND HOST (2026-12-30, as on 2.5): Replicate's
+        # bytedance/seedance-2.0 is $0.08 / $0.18 / $0.45 a second at 480p /
+        # 720p / 1080p with no video input, against fal's $0.1443 / $0.3034 /
+        # $0.682 (34-45% less). Unlike 2.5, Replicate has 2.0 at 1080p, so
+        # every tier moves; a camera reference clip (fal's video field) then
+        # has no tier to ride and camera.mode() falls back to a guided move.
+        # Read off the model page's billingConfig and input schema that day.
+        "hosts": {"replicate": {"model": "bytedance/seedance-2.0",
+                                "prices": {"480p": 0.08, "720p": 0.18, "1080p": 0.45},
+                                "checked": "2026-12-30",
+                                "source": "https://replicate.com/bytedance/seedance-2.0"}},
         "platform": "seedance",
         "checked": "2026-10-27",
         "source": "https://fal.ai/models/bytedance/seedance-2.0/text-to-video",
@@ -1957,8 +1980,11 @@ def generate_video(prompt: str, out_path, *, model: str = DEFAULT_MODEL,
     # only: Replicate prices Seedance "with no video input" and its input
     # has no twin for it. Refused before any hold, never dropped.
     if host == "replicate" and reference_videos:
-        raise RuntimeError("a camera reference clip renders on fal only: pick 1080p, "
-                           "or set PHANTRA_REPLICATE=0")
+        fal_tiers = [r for r in (VIDEO_MODELS.get(model) or {}).get("resolutions") or ()
+                     if host_for(model, r) == "fal"]
+        raise RuntimeError("a camera reference clip renders on fal only: "
+                           + (f"pick {' or '.join(fal_tiers)}, " if fal_tiers else "")
+                           + "or set PHANTRA_REPLICATE=0")
     # Name-swap first, THEN build the body: what we check has to be what
     # we send.
     prompt = safe_prompt(prompt, db_path, account_id)

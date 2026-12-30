@@ -137,17 +137,20 @@ def test_estimate_cost_matches_the_table():
                              resolution="2160p") == 1.92
     assert fal.estimate_cost(1, model="kling3-turbo-pro", duration=5) == 0.70
     assert fal.estimate_cost(1, model="wan3", duration=5) == 0.50
-    assert fal.estimate_cost(1, model="seedance2-fast", duration=5) == 1.2095
+    # Seedance 2.0 Fast at 720p renders on Replicate at $0.15/s since 2026-12-30
+    # (fal $0.2419/s; tests/test_replicate.py)
+    assert fal.estimate_cost(1, model="seedance2-fast", duration=5) == 0.75
     assert fal.estimate_cost(1, model="veo3.1", duration=8) == 3.20
 
 
 def test_resolution_is_a_pricing_input_and_an_unknown_one_refuses():
-    """Seedance 2.0 bills $0.3034/s at 720p and $0.682/s at 1080p on fal
-    (2026-09-26). A 10s 1080p clip must never be priced at the 720p rate --
-    and a tier the model has no rate for is refused, not defaulted."""
+    """Seedance 2.0 bills $0.18/s at 720p and $0.45/s at 1080p on Replicate
+    (2026-12-30; fal was $0.3034 / $0.682). A 10s 1080p clip must never be
+    priced at the 720p rate -- and a tier the model has no rate for is
+    refused, not defaulted."""
     at_720 = fal.estimate_cost(1, model="seedance2", duration=10, resolution="720p")
     at_1080 = fal.estimate_cost(1, model="seedance2", duration=10, resolution="1080p")
-    assert (at_720, at_1080) == (3.034, 6.82)
+    assert (at_720, at_1080) == (1.8, 4.5)
     with pytest.raises(ValueError, match="no '4k' rate"):
         fal.estimate_cost(1, model="seedance2", duration=10, resolution="4k")
     # a model with no resolution field has one rate whatever is asked
@@ -525,6 +528,9 @@ def test_a_shot_on_a_dormant_platform_now_actually_renders(
 
     from src import orchestrator
 
+    # fal's own queue is faked here; Seedance 2.0 renders on Replicate since
+    # 2026-12-30 (tests/test_replicate.py), so that host is switched off
+    monkeypatch.setenv(fal.REPLICATE_ENV, "0")
     monkeypatch.setenv("PHANTRA_RENDER", "1")
     monkeypatch.setenv("DATABASE_URL", tmp_db)
     monkeypatch.setattr(fal, "_request",

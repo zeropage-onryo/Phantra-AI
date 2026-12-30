@@ -100,7 +100,11 @@ from . import ledger, providers, timeline
 # v6 (2026-11-02, the same day): Seedance 2.5 at 480p / 720p renders on
 # Replicate at half fal's price (fal.host_for, src/replicate.py), so a v5
 # token for it carries a price this version would not show; v5 is retired.
-PRICING_VERSION = "2026-11-02-fal-v6"
+#
+# v7 (2026-12-30): Seedance 2.0 (480p / 720p / 1080p) and Seedance 2.0 Fast
+# (480p / 720p) render on Replicate too, 34-45% under fal, so a v6 token for
+# them carries a price this version would not show; v6 is retired.
+PRICING_VERSION = "2026-12-30-fal-v7"
 # A token minted under a version not listed here is refused as
 # `retired_pricing`: prices changed, re-quote. Retire a version by removing
 # it, never by changing what it means.

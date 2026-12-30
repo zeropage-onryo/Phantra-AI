@@ -292,15 +292,16 @@ def test_the_same_model_quotes_differently_at_720p_and_1080p(fal_keyed):
     at_720 = pricing.quote(frame="720p", **ask)
     at_1080 = pricing.quote(frame="1080p", **ask)
     assert (at_720.frame, at_1080.frame) == ("720p", "1080p")
-    assert at_720.provider_usd_micros == 3_034_000
-    assert at_1080.provider_usd_micros == 6_820_000
+    # on Replicate since 2026-12-30: $0.18/s at 720p, $0.45/s at 1080p
+    assert at_720.provider_usd_micros == 1_800_000
+    assert at_1080.provider_usd_micros == 4_500_000
     # seedance2 carries its own markup (MARKUP_BY_MODEL; 1.4x since 2026-11-02)
-    assert at_720.credits == 425                    # ceil(303.4 * 1.4)
-    assert at_1080.credits == 955                   # ceil(682 * 1.4)
+    assert at_720.credits == 252                    # ceil(180 * 1.4)
+    assert at_1080.credits == 630                   # ceil(450 * 1.4)
     assert providers.band_for("fal", "seedance2", "720p").tier == "creator"
     assert providers.band_for("fal", "seedance2", "1080p").tier == "premium"
     # every plan renders it (2026-10-20): a creator-tier account prices 1080p too
-    assert pricing.quote(frame="1080p", tier="creator", **ask).credits == 955
+    assert pricing.quote(frame="1080p", tier="creator", **ask).credits == 630
     # 720p is the default resolution where a model offers it
     assert pricing.quote(**ask).frame == "720p"
 
