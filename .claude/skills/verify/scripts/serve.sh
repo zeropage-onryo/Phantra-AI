@@ -3,6 +3,17 @@
 # The session cookie is written to $W/cookie, the log to $W/api.log, the pid to $W/api.pid.
 source "$(dirname "${BASH_SOURCE[0]}")/env.sh"
 port="${VERIFY_PORT:-8000}"
+# Its own database: a user seeded where the tests run makes
+# test_mcp_server's Create-gate test fail on every later run.
+"$PY" - <<PYEOF
+import psycopg
+with psycopg.connect("$DSN", autocommit=True) as c:
+    if not c.execute("SELECT 1 FROM pg_database WHERE datname = 'studio'").fetchone():
+        c.execute("CREATE DATABASE studio")
+PYEOF
+export DATABASE_URL="postgresql://postgres:@/studio?host=$W/pg"
+export RAG_DATABASE_URL="$DATABASE_URL"
+"$PY" -c "import psycopg; psycopg.connect('$DATABASE_URL', autocommit=True).execute('create extension if not exists vector')"
 "$PY" - 2>"$W/seed.log" <<'PYEOF' | tail -1 > "$W/cookie"
 from app import auth
 from src import accounts
