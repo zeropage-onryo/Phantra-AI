@@ -33,6 +33,7 @@ from src import (
     db,
     entities,
     generative,
+    outage_alerts,
     preprod,
     render_assets,
     workflows,
@@ -1077,6 +1078,7 @@ def _init_everything(path):
     from src import affiliates, creators, plugin_tokens, posts, social_connections
     affiliates.init(path)
     creators.init(path)
+    outage_alerts.init(path)
     plugin_tokens.init(path)
     social_connections.init(path)
     posts.init(path)
