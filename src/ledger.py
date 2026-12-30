@@ -1295,8 +1295,9 @@ def _generation_for(conn, account_id: Optional[int], ref: str) -> Optional[dict]
 
 def reap(older_than=DEFAULT_REAP_AGE, *, account_id: Optional[int] = None,
          dsn: Optional[str] = None) -> dict[str, Any]:
-    """Close holds that outlived their renders. Nothing schedules it
-    (the nightly walk was deleted 2026-10-07). Returns {"settled": [...], "released": [...], "orphaned": [...]}.
+    """Close holds that outlived their renders. The publish worker runs it
+    every hour (src/publish_worker.py, since 2026-12-30). Returns
+    {"settled": [...], "released": [...], "orphaned": [...]}.
 
     A worker dies between submit and settle and the hold is a
     customer's balance held hostage forever. So for each outstanding
@@ -1306,7 +1307,8 @@ def reap(older_than=DEFAULT_REAP_AGE, *, account_id: Optional[int] = None,
 
     - found and usable (an output path, no reject reason) -> SETTLE at
       its `cost_usd`, falling back to the estimate the hold carries when
-      the row was never priced.
+      the row was never priced. Never above what was held: that is the
+      price the person approved, and nobody is watching this debit.
     - found and failed -> RELEASE. The customer pays nothing; the cost
       lands in `waste_usd`.
     - absent, and NEVER SUBMITTED -> RELEASE, quietly. The render did
@@ -1350,6 +1352,16 @@ def reap(older_than=DEFAULT_REAP_AGE, *, account_id: Optional[int] = None,
         found = {h["hold_id"]: _generation_for(conn, h["account_id"], h["ref"])
                  for h in pending}
 
+    def close(do, into: list[int], hold_id: int) -> None:
+        # one hold that will not close (its own worker got there first, a
+        # dropped connection) never leaves the rest of the sweep undone
+        try:
+            do()
+        except Exception as e:             # noqa: BLE001
+            _log(f"reap: hold {hold_id} not closed: {type(e).__name__}: {e}")
+        else:
+            into.append(hold_id)
+
     for h in pending:
         hold_id = int(h["hold_id"])
         gen = found.get(hold_id)
@@ -1360,9 +1372,10 @@ def reap(older_than=DEFAULT_REAP_AGE, *, account_id: Optional[int] = None,
             # at the markup of the model it rendered on (2026-10-27): a
             # video model may carry its own, and re-pricing a reaped clip at
             # MARKUP would charge more than its card showed
-            settle(hold_id, credits=charge_credits(actual_usd, model=gen.get("model")),
-                   generation_id=int(gen["id"]), dsn=dsn)
-            settled.append(hold_id)
+            credits = charge_credits(actual_usd, model=gen.get("model"))
+            close(lambda: settle(hold_id, credits=credits, cap=int(h["held"]),
+                                 generation_id=int(gen["id"]), dsn=dsn),
+                  settled, hold_id)
             continue
         if gen is None:
             if h.get("submitted_at"):
@@ -1379,8 +1392,7 @@ def reap(older_than=DEFAULT_REAP_AGE, *, account_id: Optional[int] = None,
             reason = "reaped: never submitted"
         else:
             reason = f"reaped: render failed ({gen.get('reject_reason') or 'no output'})"
-        release(hold_id, reason, dsn=dsn)
-        released.append(hold_id)
+        close(lambda: release(hold_id, reason, dsn=dsn), released, hold_id)
     return {"settled": settled, "released": released, "orphaned": orphaned}
 
 
@@ -1392,9 +1404,8 @@ def release_stale_holds(provider_prefix: str, older_than, *, account_id: Optiona
 
     For holds whose work leaves no row to look for and no money to lose if it
     died: the priced chat turns (src/text_charge.py), which never call
-    `mark_submitted`. Nothing schedules `reap`, and a deploy that killed a
-    worker mid-turn would otherwise leave that turn's ceiling held until a
-    person ran it by hand. Scoped by provider prefix on purpose: a render's
+    `mark_submitted`. `reap` waits hours, so a deploy that killed a worker
+    mid-turn would otherwise leave that turn's ceiling held until then. Scoped by provider prefix on purpose: a render's
     hold in flight is none of this function's business."""
     if account_id is None:         # _outstanding_holds reads None as "everyone"
         return []

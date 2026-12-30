@@ -28,7 +28,7 @@ from fastapi.testclient import TestClient
 
 from app import auth as auth_mod
 from app.main import app
-from src import accounts, db, outcomes, posts, publish_worker, render_assets, social_connections
+from src import accounts, db, ledger, outcomes, posts, publish_worker, render_assets, social_connections
 from src.social import discord, instagram
 from src.social.base import Connected, PostFailed, PostResult
 
@@ -404,3 +404,62 @@ def test_the_routes_are_one_accounts(env):
     sign_in(env["ua"], env["a"])
     assert client.post(f"/api/posts/{pid}/state", json={"state": "cancelled"}).json()["state"] == "cancelled"
     assert client.delete(f"/api/posts/{pid}").status_code == 200
+
+
+# --------------------------------------------------------------------------
+# stuck credit holds (2026-12-30): the always-on process runs the reaper
+# --------------------------------------------------------------------------
+
+def _aged_hold(dsn, account, hours):
+    ledger.init(dsn)
+    ledger.grant(account, 1000, "subscription", dsn=dsn)
+    hold = ledger.hold(account, 300, ref="dead-job", provider="fal", dsn=dsn)
+    then = (datetime.now(timezone.utc) - timedelta(hours=hours)).isoformat()
+    with db.connect(dsn) as conn:
+        conn.execute("UPDATE credit_entries SET created_at = %s WHERE id = %s "
+                     "AND account_id = %s", (then, hold, account))
+    return hold
+
+
+@pytest.mark.parametrize("hours, back", [(7, 1000), (1, 700)])
+def test_a_dead_jobs_credits_come_back_and_a_live_ones_do_not(env, hours, back):
+    dsn, account = env["dsn"], env["a"]
+    _aged_hold(dsn, account, hours)
+    publish_worker.sweep_holds(dsn)
+    assert ledger.available(account, dsn) == back
+
+
+def test_the_sweep_never_stops_the_posts(env, monkeypatch, capsys):
+    ledger.init(env["dsn"])
+    monkeypatch.setattr(ledger, "reap", lambda **k: 1 / 0)
+    assert publish_worker.sweep_holds(env["dsn"]) is None
+    assert "ZeroDivisionError" in capsys.readouterr().err
+
+
+def test_a_database_with_no_ledger_yet_is_left_alone(env):
+    assert publish_worker.sweep_holds(env["dsn"]) is None
+
+
+def test_the_loop_sweeps_when_due_and_not_for_one_accounts_run(env, monkeypatch):
+    swept = []
+    monkeypatch.setattr(publish_worker, "HOLD_SWEEP_FIRST", 0)
+    monkeypatch.setattr(publish_worker, "sweep_holds", swept.append)
+    beats = iter(range(100))
+
+    class Stop(Exception):
+        pass
+
+    def sleep(_):
+        if next(beats) >= 3:                 # a few ticks, then out
+            raise Stop
+
+    monkeypatch.setattr(publish_worker, "tick", lambda *a, **k: {
+        "claimed": 0, "polled": 0, "stuck": 0})
+    monkeypatch.setattr(publish_worker.time, "sleep", sleep)
+    with pytest.raises(Stop):
+        publish_worker.run(1, dsn=env["dsn"])
+    assert swept == [env["dsn"]]             # once, not once per tick
+    beats = iter(range(100))
+    with pytest.raises(Stop):
+        publish_worker.run(1, dsn=env["dsn"], account_id=env["a"])
+    assert len(swept) == 1

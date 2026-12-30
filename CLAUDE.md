@@ -444,6 +444,9 @@ model cannot draw readable UI. The in-chat Final cut ends on the kit's end card 
   approval and BEFORE the submit (no credit, no HTTP call), marks `submitted()` as the last line
   before the provider call, releases on any failure, and the caller settles against the
   generations row. `accounts.credit_exempt` skips the hold (off for every account today).
+  A hold whose job died is closed by `ledger.reap`, hourly from the publish worker (2026-12-30):
+  given back when nothing was sent, settled at no more than was held when the render landed, and
+  left open and logged (`ORPHAN HOLD`) when the provider was paid and nothing recorded it.
 - **fal's receipt is persisted at submit** (`src/fal_requests.py`), so a deploy that kills a
   polling worker leaves a render the boot sweep finishes, never an orphaned hold. fal's own "no"
   releases; no answer from fal is never a release. `cancel_job` asks fal and lets fal's answer
